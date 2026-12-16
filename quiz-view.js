@@ -1,0 +1,343 @@
+/* The quiz (rulings 17, 22, and 428; v39, begun December 16, 2026, by the plan of 02 Audits and Records/2026-12-16_
+   Quiz-Modules-Working-Files/Q5-Plan-for-the-Quiz-View_v2.md). Loaded by app.js only when the quiz is opened, with the
+   bank (quiz.js, window.QUIZ), which build.py makes from the same build as data.js. Nothing is sent anywhere: the last
+   track and length, the last 20 results, and the questions missed are kept on the device only.
+   The defaults below follow the recommendations of Q6, which wait for the Rector's ruling: extra credit counted beside
+   the score (4), the misspelling allowance (5), and the draw's weights (8). */
+(function () {
+  "use strict";
+  const STORE = "trinity-customary-quiz-v1";
+  const LENGTHS = [10, 25, 50, 100], KID_LENGTHS = [5, 10];
+  const STEP_SHARE = { role: 0.6, liturgy: 0.5 };      // Q6.8: a role's track six in ten steps; the liturgy half and half
+  let X = null;                                        // the app's context: main, D, esc, roles
+  let S = null;                                        // the session
+
+  /* ---------------------------------------------------------------- small helpers */
+  const rand = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { return {}; } };
+  const save = (o) => { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { /* storage refused: the quiz runs and keeps nothing */ } };
+  const esc = (s) => X.esc(s == null ? "" : s);
+  const NUM = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12" };
+  function norm(s) {
+    let t = String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    t = t.replace(/[‘’']/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^the /, "");
+    return t.split(" ").map((w) => NUM[w] || w).join(" ");
+  }
+  function edits(a, b) {                               // Levenshtein distance
+    const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[n];
+  }
+  const allowance = (q, ans) => (q.maxEdits != null ? q.maxEdits : (ans.replace(/ /g, "").length <= 6 ? 1 : 2));   // Q6.5
+
+  /* ---------------------------------------------------------------- tracks and the draw */
+  function tracks() {
+    const t = [{ id: "whole", name: "The whole customary" }, { id: "liturgy", name: "The liturgy" }];
+    for (const r of X.D.roles) t.push({ id: r.code, name: r.name, role: true });
+    t.push({ id: "kids", name: "For children (acolytes)" });
+    return t;
+  }
+  function inPool(q, track) {
+    if (track === "kids") return q.tracks.includes("kids");
+    if (q.tracks.includes("kids")) return false;
+    if (track === "whole") return true;
+    return q.tracks.includes("all") || q.tracks.includes(track);
+  }
+  const stepKey = (q) => (q.step ? q.step.part + "/" + q.step.key : null);
+  const sectionOf = (q) => (q.step ? String(q.step.part).split(".")[0] : "?");
+
+  /* Take k from the list, spread across its groups (weighted by what each group has left), never two from one step. */
+  function spread(list, k, groupOf, used) {
+    const groups = new Map();
+    for (const q of shuffle(list)) { const g = groupOf(q); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q); }
+    const out = [];
+    const take = (g) => {
+      const arr = groups.get(g);
+      while (arr.length) { const q = arr.shift(); const sk = stepKey(q); if (sk && used.has(sk)) continue; if (sk) used.add(sk); out.push(q); return true; }
+      return false;
+    };
+    if (k >= groups.size) for (const g of shuffle([...groups.keys()])) { if (out.length >= k) break; take(g); }   // reach every group first
+    while (out.length < k) {
+      const live = [...groups.entries()].filter(([, a]) => a.length);
+      if (!live.length) break;
+      let r = rand(live.reduce((n, [, a]) => n + a.length, 0));
+      for (const [g, a] of live) { if (r < a.length) { take(g); break; } r -= a.length; }
+    }
+    return out;
+  }
+  function draw(track, n) {
+    const pool = X.Q.questions.filter((q) => inPool(q, track));
+    const used = new Set();
+    if (track === "kids") return spread(pool, n, (q) => q.category, used);
+    const steps = pool.filter((q) => q.category === "steps"), ground = pool.filter((q) => q.category !== "steps");
+    const share = X.R[track] ? STEP_SHARE.role : track === "liturgy" ? STEP_SHARE.liturgy : steps.length / pool.length;
+    const ks = Math.min(steps.length, Math.round(n * share));
+    let picked = spread(steps, ks, sectionOf, used);
+    picked = picked.concat(spread(ground, n - picked.length, (q) => q.category, used));
+    if (picked.length < n) picked = picked.concat(spread(steps.filter((q) => !picked.includes(q)), n - picked.length, sectionOf, used));
+    if (n >= 25) {                                      // Q6.8: some open text or naming, and at least one tap on the plan
+      const want = (types, min) => {
+        let have = picked.filter((q) => types.includes(q.type)).length;
+        const spare = shuffle(pool.filter((q) => types.includes(q.type) && !picked.includes(q) && !(stepKey(q) && used.has(stepKey(q)))));
+        for (let i = picked.length - 1; i >= 0 && have < min && spare.length; i--) {
+          const q = picked[i];
+          if (q.category !== "steps" && q.type === "mc") { picked[i] = spare.shift(); have++; }
+        }
+      };
+      want(["text", "name"], Math.ceil(n / 10));
+      want(["click"], 1);
+    }
+    return shuffle(picked);
+  }
+
+  /* ---------------------------------------------------------------- the voices (Q5 v2) */
+  function voiced(q) {
+    const own = X.R[S.track] && q.roles.includes(S.track) && q.voice !== "third";
+    return {
+      prompt: own ? q.prompt : (q.promptThird || q.prompt),
+      answer: own ? q.answer : (q.answerThird || q.answer),
+      wrong: own ? q.wrong : (q.wrongThird || q.wrong),
+    };
+  }
+
+  /* ---------------------------------------------------------------- the plan (for "tap" and "name") */
+  let BOXES = null;
+  function boxes() {
+    if (BOXES) return BOXES;
+    BOXES = {};
+    for (const q of X.Q.questions) if (q.place && q.place.label && q.place.bbox) BOXES[q.place.label] = q.place;
+    return BOXES;
+  }
+  function planSvg(place, ring) {
+    const vb = place.viewBox || [240, 140, 420, 280];
+    const pt = place.point || [place.bbox[0] + place.bbox[2] / 2, place.bbox[1] + place.bbox[3] / 2];
+    return `<svg class="plan-svg quiz-plan" viewBox="${vb.join(" ")}" role="img" aria-label="Floor plan of Trinity Church, the place names hidden">
+      <rect class="plan-paper" x="-500" y="-500" width="1900" height="2200"></rect>
+      <g class="plan-base">${X.D.plan.base}</g>
+      ${ring ? `<circle class="quiz-ring" cx="${pt[0]}" cy="${pt[1]}" r="${place.radius || 14}"></circle>` : ""}
+      <g class="quiz-marks"></g></svg>`;
+  }
+  function hit(place, x, y) {
+    const inBox = (p) => { if (!p || !p.bbox) return false; const [bx, by, bw, bh] = p.bbox, pad = 6; return x >= bx - pad && x <= bx + bw + pad && y >= by - pad && y <= by + bh + pad; };
+    const near = (p) => p && p.point && Math.hypot(x - p.point[0], y - p.point[1]) <= (p.radius || 14);
+    if (inBox(place) || near(place)) return true;
+    return (place.also || []).some((id) => inBox(boxes()[id]) || near(boxes()[id]));
+  }
+
+  /* ---------------------------------------------------------------- the start screen */
+  function start(seg, query) {
+    const st = load();
+    const tr = tracks();
+    let track = seg[0] && tr.some((t) => t.id === seg[0]) ? seg[0] : (st.track || (X.R[X.prefs.myRole] ? X.prefs.myRole : "whole"));
+    let n = Number((query && query.get("n")) || st.n || 25);
+    const lens = () => (track === "kids" ? KID_LENGTHS : LENGTHS);
+    if (!lens().includes(n)) n = lens()[track === "kids" ? 0 : 1];
+    const count = (t) => X.Q.questions.filter((q) => inPool(q, t)).length;
+    const render = () => {
+      X.main.innerHTML = `<div class="wrap narrow quiz">
+        <h1>Quiz yourself</h1>
+        <p class="role-sub">Questions drawn at random from the customary of ${esc(X.D.meta.version)}: its steps and their cues, and the grounding everyone needs. Every answer shows where it stands in the customary.</p>
+        <fieldset class="quiz-field"><legend>Track</legend>
+          <div class="quiz-tracks">${tr.map((t) => `<label class="quiz-opt"><input type="radio" name="track" value="${esc(t.id)}"${t.id === track ? " checked" : ""}> <span>${esc(t.name)}</span> <small>${count(t.id)} questions</small></label>`).join("")}</div>
+        </fieldset>
+        <fieldset class="quiz-field"><legend>How many</legend>
+          <div class="seg quiz-lens">${lens().map((k) => `<button type="button" data-n="${k}" aria-pressed="${k === n}">${k}</button>`).join("")}</div>
+        </fieldset>
+        <p><button type="button" class="btn primary quiz-start">Start</button></p>
+        ${historyHTML(st)}
+      </div>`;
+      X.main.querySelectorAll('input[name="track"]').forEach((r) => r.addEventListener("change", () => { track = r.value; if (!lens().includes(n)) n = lens()[track === "kids" ? 0 : 1]; render(); X.main.querySelector(`input[value="${CSS.escape(track)}"]`).focus(); }));
+      X.main.querySelectorAll(".quiz-lens button").forEach((b) => b.addEventListener("click", () => { n = Number(b.dataset.n); render(); X.main.querySelector(`.quiz-lens button[data-n="${n}"]`).focus(); }));
+      X.main.querySelector(".quiz-start").addEventListener("click", () => { const s2 = load(); s2.track = track; s2.n = n; save(s2); begin(track, draw(track, n)); });
+      const clr = X.main.querySelector(".quiz-clear");
+      if (clr) clr.addEventListener("click", () => { save({ track, n }); render(); });
+    };
+    render();
+  }
+  function historyHTML(st) {
+    const res = st.results || [];
+    if (!res.length) return "";
+    const name = (id) => (tracks().find((t) => t.id === id) || { name: id }).name;
+    return `<h2 class="quiz-h2">Your last quizzes</h2><ul class="quiz-history">${res.slice(0, 5).map((r) => `<li>${esc(r.date)}: ${esc(name(r.track))}, ${r.score} of ${r.n}${r.extra ? `, and ${r.extra} step number${r.extra === 1 ? "" : "s"}` : ""}</li>`).join("")}</ul>
+      <p><button type="button" class="btn quiz-clear">Clear my quiz history</button></p>`;
+  }
+
+  /* ---------------------------------------------------------------- a session */
+  function begin(track, qs) {
+    if (!qs.length) { X.main.innerHTML = `<div class="wrap narrow"><h1>Quiz yourself</h1><p>No questions for that track.</p><p><a href="#/quiz">Back</a></p></div>`; return; }
+    S = { track, qs, i: 0, score: 0, extra: 0, missed: [], t0: Date.now(), cueSaid: false, kids: track === "kids" };
+    ask();
+  }
+  function ask() {
+    const q = S.qs[S.i], v = voiced(q);
+    const cueNote = !S.cueSaid && /^cue-/.test(q.id) ? (S.cueSaid = true, `<p class="quiz-note">A cue is the thing you watch or listen for that tells you to act.</p>`) : "";
+    let body = "";
+    if (q.type === "mc") {
+      const opts = shuffle([v.answer].concat(v.wrong || []));
+      body = `<fieldset class="quiz-field"><legend class="sr">Choices</legend>${opts.map((o, k) => `<label class="quiz-opt quiz-choice"><input type="radio" name="ans" value="${k}"> <span>${esc(o)}</span></label>`).join("")}</fieldset>`;
+      S.opts = opts;
+    } else if (q.type === "text" || q.type === "name") {
+      const desc = q.type === "name" ? `${planSvg(q.place, true)}${q.explain && !norm(q.explain).includes(norm(q.answer)) ? `<p class="quiz-desc"><span class="sr">For a screen reader: </span>The place: ${esc(q.explain)}.</p>` : ""}` : "";
+      body = `${desc}<label class="quiz-text"><span class="sr">Your answer</span><input type="text" name="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your answer"></label>`;
+    } else if (q.type === "order") {
+      let items = shuffle(q.items);
+      for (let k = 0; k < 5 && items.every((x, j) => x === q.items[j]); k++) items = shuffle(q.items);   // never in its right order
+      S.order = items;
+      body = `<ol class="quiz-order">${orderHTML(items)}</ol>`;
+    } else if (q.type === "click") {
+      S.tap = null; S.list = false;
+      body = `<div class="quiz-planwrap">${planSvg(q.place, false)}</div>
+        <p><button type="button" class="btn quiz-listmode">Choose from a list instead</button></p><div class="quiz-list" hidden></div>`;
+    }
+    X.main.innerHTML = `<div class="wrap narrow quiz${S.kids ? " kids" : ""}">
+      <p class="quiz-count">Question ${S.i + 1} of ${S.qs.length} <span>· ${S.score} right so far</span></p>
+      ${cueNote}<h1 class="quiz-q">${esc(v.prompt)}</h1>
+      <div class="quiz-body">${body}</div>
+      <p class="quiz-actions"><button type="button" class="btn primary quiz-check">Check</button></p>
+      <div class="quiz-result" aria-live="polite"></div>
+    </div>`;
+    const h = X.main.querySelector("h1"); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: false });
+    if (q.type === "order") wireOrder();
+    if (q.type === "click") wireTap(q);
+    const inp = X.main.querySelector('input[type="text"]');
+    if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); check(); } });
+    X.main.querySelector(".quiz-check").addEventListener("click", check);
+  }
+  function orderHTML(items) {
+    return items.map((it, k) => `<li><span>${esc(it)}</span><span class="quiz-move"><button type="button" class="btn small" data-k="${k}" data-d="-1" aria-label="Move up: ${esc(it)}"${k === 0 ? " disabled" : ""}>Up</button><button type="button" class="btn small" data-k="${k}" data-d="1" aria-label="Move down: ${esc(it)}"${k === items.length - 1 ? " disabled" : ""}>Down</button></span></li>`).join("");
+  }
+  function wireOrder() {
+    const ol = X.main.querySelector(".quiz-order");
+    ol.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-k]"); if (!b) return;
+      const k = Number(b.dataset.k), d = Number(b.dataset.d), j = k + d;
+      [S.order[k], S.order[j]] = [S.order[j], S.order[k]];
+      ol.innerHTML = orderHTML(S.order);
+      const again = ol.querySelector(`button[data-k="${j}"][data-d="${d}"]`) || ol.querySelector(`button[data-k="${j}"]`);
+      if (again) again.focus();
+    });
+  }
+  function wireTap(q) {
+    const svg = X.main.querySelector(".quiz-plan");
+    svg.addEventListener("click", (e) => {
+      const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      const at = p.matrixTransform(svg.getScreenCTM().inverse());
+      S.tap = [at.x, at.y]; S.list = false;
+      svg.querySelector(".quiz-marks").innerHTML = `<circle class="quiz-tap" cx="${at.x}" cy="${at.y}" r="4"></circle>`;
+    });
+    X.main.querySelector(".quiz-listmode").addEventListener("click", (e) => {
+      S.list = true; e.target.hidden = true;
+      const box = X.main.querySelector(".quiz-list"); box.hidden = false;
+      const opts = shuffle(q.options || []);
+      S.opts = opts;
+      box.innerHTML = `<fieldset class="quiz-field"><legend class="sr">Places</legend>${opts.map((o, k) => `<label class="quiz-opt quiz-choice"><input type="radio" name="ans" value="${k}"> <span>${esc(o)}</span></label>`).join("")}</fieldset>`;
+      box.querySelector("input").focus();
+    });
+  }
+
+  /* ---------------------------------------------------------------- checking */
+  function check() {
+    const q = S.qs[S.i], v = voiced(q);
+    let ok = false, slip = false, mine = "";
+    if (q.type === "mc" || (q.type === "click" && S.list)) {
+      const r = X.main.querySelector('input[name="ans"]:checked');
+      if (!r) { say("Choose an answer first."); return; }
+      mine = S.opts[Number(r.value)];
+      ok = q.type === "mc" ? mine === v.answer : norm(mine) === norm(q.answer) || norm(mine).replace(/^a /, "") === norm(q.answer);
+    } else if (q.type === "text" || q.type === "name") {
+      mine = X.main.querySelector('input[name="ans"]').value;
+      if (!mine.trim()) { say("Type an answer first."); return; }
+      const m = norm(mine);
+      for (const a of [q.answer].concat(q.accept || [])) {
+        const t = norm(a);
+        if (m === t) { ok = true; slip = false; break; }
+        if (edits(m, t) <= allowance(q, t)) { ok = true; slip = true; }
+      }
+    } else if (q.type === "order") {
+      ok = S.order.every((x, j) => x === q.items[j]);
+    } else if (q.type === "click") {
+      if (!S.tap) { say("Tap the plan first, or choose from a list."); return; }
+      ok = hit(q.place, S.tap[0], S.tap[1]);
+    }
+    if (ok) S.score++; else S.missed.push(q);
+    X.main.querySelector(".quiz-check").remove();
+    X.main.querySelectorAll(".quiz-body input, .quiz-body button").forEach((el) => { el.disabled = true; });
+    if (q.type === "click") {
+      const svg = X.main.querySelector(".quiz-plan"), pl = q.place;
+      const pt = pl.point || [pl.bbox[0] + pl.bbox[2] / 2, pl.bbox[1] + pl.bbox[3] / 2];
+      if (svg) svg.querySelector(".quiz-marks").innerHTML += `<circle class="quiz-ring" cx="${pt[0]}" cy="${pt[1]}" r="${pl.radius || 14}"></circle>`;
+    }
+    if (q.type === "mc" || (q.type === "click" && S.list)) {
+      X.main.querySelectorAll(".quiz-choice").forEach((l) => {
+        const o = S.opts[Number(l.querySelector("input").value)];
+        const right = q.type === "mc" ? o === v.answer : norm(o) === norm(q.answer) || norm(o).replace(/^a /, "") === norm(q.answer);
+        if (right) l.insertAdjacentHTML("beforeend", ' <b class="quiz-tag ok">Correct answer</b>');
+        else if (o === mine) l.insertAdjacentHTML("beforeend", ' <b class="quiz-tag no">Your answer</b>');
+      });
+    }
+    const answerText = q.type === "order" ? `<ol class="quiz-right">${q.items.map((x, j) => `<li>${esc(x)}${S.order[j] === x ? ' <span class="quiz-tag ok">in place</span>' : ""}</li>`).join("")}</ol>` : `<p class="quiz-answer"><b>${esc(q.type === "mc" ? v.answer : q.answer)}</b>${pron(q)}</p>`;
+    const head = ok ? (slip ? "Right, with a slip of spelling." : "Correct.") : "Not quite.";
+    const extra = q.step && q.step.number && !S.kids ? `<div class="quiz-extra"><label>Step number (extra credit) <input type="text" class="quiz-stepno" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="for example ${esc(q.step.part)} ${esc(q.step.label)}"></label> <button type="button" class="btn small quiz-stepcheck">Check the step</button><span class="quiz-stepres" aria-live="polite"></span></div>` : "";
+    X.main.querySelector(".quiz-result").innerHTML = `<div class="quiz-verdict ${ok ? "ok" : "no"}"><span aria-hidden="true">${ok ? "✓" : "✗"}</span> ${head}${ok && !slip ? "" : ` The answer is:`}</div>
+      ${ok && !slip && q.type !== "order" ? "" : answerText}
+      ${q.explain ? `<p class="quiz-explain">${esc(q.explain)}</p>` : ""}
+      ${extra}
+      <p class="quiz-where">${q.step && q.step.number && !S.kids ? `${esc(q.step.number)}. ` : ""}<a href="${esc(q.source && q.source.href || "#/")}" target="_blank" rel="noopener">See it in the customary</a></p>
+      <p><button type="button" class="btn primary quiz-next">${S.i + 1 < S.qs.length ? "Next" : "See how you did"}</button></p>`;
+    if (extra) X.main.querySelector(".quiz-stepcheck").addEventListener("click", () => stepCheck(q));
+    const nx = X.main.querySelector(".quiz-next");
+    nx.addEventListener("click", () => { S.i++; S.i < S.qs.length ? ask() : finish(); });
+    nx.focus();
+  }
+  function pron(q) {
+    return q.pron && q.pron.length ? ` <span class="quiz-pron">${q.pron.map((p) => `${esc(p.term)}: <i>${esc(p.say)}</i>`).join("; ")}</span>` : "";
+  }
+  function stepCheck(q) {                                // "4.A 12", "4.A step 12", "4A12", "4.A.12" (Q5; Q6.4)
+    const box = X.main.querySelector(".quiz-stepno"), out = X.main.querySelector(".quiz-stepres");
+    const flat = (s) => String(s).toLowerCase().replace(/step/g, "").replace(/[^0-9a-z]/g, "");
+    const want = flat(q.step.part + q.step.label);
+    const ok = flat(box.value) === want;
+    if (ok && !q._extra) { S.extra++; q._extra = true; }
+    out.textContent = ok ? " Right: " + q.step.number + "." : " The step is " + q.step.number + ".";
+    box.disabled = true; X.main.querySelector(".quiz-stepcheck").disabled = true;
+  }
+  function say(t) { X.main.querySelector(".quiz-result").innerHTML = `<p class="quiz-note">${esc(t)}</p>`; }
+
+  function finish() {
+    const secs = Math.round((Date.now() - S.t0) / 1000);
+    const st = load();
+    st.results = [{ date: new Date().toLocaleDateString(), track: S.track, n: S.qs.length, score: S.score, extra: S.extra }].concat(st.results || []).slice(0, 20);
+    st.missed = S.missed.map((q) => q.id);
+    save(st);
+    const time = secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60} s` : `${secs} s`;
+    X.main.innerHTML = `<div class="wrap narrow quiz${S.kids ? " kids" : ""}">
+      <h1>${S.score} of ${S.qs.length}${S.extra ? `, and ${S.extra} step number${S.extra === 1 ? "" : "s"}` : ""}</h1>
+      <p class="role-sub">Time taken: ${time}.</p>
+      ${S.missed.length ? `<h2 class="quiz-h2">The ones you missed</h2><ol class="quiz-missed">${S.missed.map((q) => { const v = voiced(q); return `<li><p>${esc(v.prompt)}</p><p><b>${esc(q.type === "order" ? q.items.join(", then ") : q.type === "mc" ? v.answer : q.answer)}</b>${pron(q)}</p><p><a href="${esc(q.source && q.source.href || "#/")}">${q.step && q.step.number ? esc(q.step.number) : "See it in the customary"}</a></p></li>`; }).join("")}</ol>` : "<p>Every one right.</p>"}
+      <p class="quiz-actions">${S.missed.length ? '<button type="button" class="btn primary quiz-again">Try the missed ones again</button> ' : ""}<button type="button" class="btn quiz-new">New quiz</button></p>
+    </div>`;
+    const again = X.main.querySelector(".quiz-again");
+    if (again) again.addEventListener("click", () => begin(S.track, shuffle(S.missed)));
+    X.main.querySelector(".quiz-new").addEventListener("click", () => { location.hash = "#/quiz"; if (location.hash === "#/quiz") start([], null); });
+    const h = X.main.querySelector("h1"); h.setAttribute("tabindex", "-1"); h.focus();
+  }
+
+  window.CustomaryQuiz = {
+    render(ctx, seg, query) {
+      X = ctx;
+      X.Q = window.QUIZ;
+      X.R = {}; for (const r of X.D.roles) X.R[r.code] = r;
+      if (!X.Q || !X.Q.meta || X.Q.meta.version !== X.D.meta.version) {
+        X.main.innerHTML = `<div class="wrap narrow"><h1>Quiz yourself</h1><p>The quiz is not ready in this copy of the app. Reload the page to fetch it again.</p></div>`;
+        return;
+      }
+      start(seg, query);
+    },
+  };
+})();

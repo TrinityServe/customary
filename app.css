@@ -29,6 +29,13 @@
   --sans: "Quattrocento Sans", "Gill Sans", "Helvetica Neue", Arial, sans-serif;
   --radius: 10px;
   --gutter: 16px;
+  /* the home page's three cards, filled so that they read as what to tap, with reversed text (December 16, 2026, at the
+     Rector's word); the role buttons inside "My role" stay on warm white so that each role keeps its colour */
+  --entry-bg: #7a2e2e;                                  /* warm white on it 8.7 to 1 */
+  --entry-bg-hover: #6a2626;
+  --entry-ink: #fbf7f0;
+  --entry-ink-soft: #f3e6df;                            /* 7.6 to 1 */
+  --warm-white: #fbf7f0;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -37,7 +44,7 @@
     --paper: #18181a; --paper-2: #202024; --paper-3: #2a2a2f;
     --rule: #34343a; --rule-strong: #4a4a52; --accent: #e3a6a0; --focus: #8ab8ea; --mark: #6f642e; --act: #ff9a8f;
     --plan-ink: #b9b5ad; --plan-paper: #1d1d20; --plan-label: #cfcac1; --gray-actor: #6f6f75;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); --entry-bg: #5a2424; --entry-bg-hover: #4a1e1e; --entry-ink-soft: #ecd9d1; --warm-white: #f3ece2;
     color-scheme: dark;
   }
 }
@@ -46,7 +53,7 @@
   --paper: #18181a; --paper-2: #202024; --paper-3: #2a2a2f;
   --rule: #34343a; --rule-strong: #4a4a52; --accent: #e3a6a0; --focus: #8ab8ea; --mark: #6f642e; --act: #ff9a8f;
   --plan-ink: #b9b5ad; --plan-paper: #1d1d20; --plan-label: #cfcac1; --gray-actor: #6f6f75;
-  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); --entry-bg: #5a2424; --entry-bg-hover: #4a1e1e; --entry-ink-soft: #ecd9d1; --warm-white: #f3ece2;
   color-scheme: dark;
 }
 
@@ -108,17 +115,21 @@ body.has-newer .showdg { bottom: calc(74px + env(safe-area-inset-bottom)); }
 .hero .sub { font-size: 19px; color: var(--ink-soft); margin-top: 8px; }
 .entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 10px; }
 @media (max-width: 900px) { .entry-grid { grid-template-columns: 1fr; } }
-.entry { display: block; text-decoration: none; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 18px 16px;
-  box-shadow: var(--shadow); }
-a.entry:hover { border-color: var(--rule-strong); }
-.entry h2 { font-size: 23px; margin-bottom: 6px; }
-.entry p { color: var(--ink-soft); font-size: 16px; }
-.entry .go { font-size: 15px; font-weight: 700; }
+.entry { display: block; text-decoration: none; background: var(--entry-bg); color: var(--entry-ink); border: 1px solid transparent; border-radius: var(--radius);
+  padding: 18px 18px 16px; box-shadow: var(--shadow); }
+a.entry:hover { background: var(--entry-bg-hover); }
+.entry h2 { font-size: 23px; margin-bottom: 6px; color: var(--entry-ink); }
+.entry p { color: var(--entry-ink-soft); font-size: 16px; }
+.entry .go { font-size: 15px; font-weight: 700; color: var(--entry-ink); }
+.entry .go::after { content: " \2192"; }
 .role-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 10px; }
 .role-btn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none;
   background: var(--paper); font-size: 15px; min-height: 44px; }
 .role-btn:hover { border-color: var(--rule-strong); background: var(--paper-2); }
 .role-btn svg { width: 22px; height: 22px; flex: none; }
+.entry .role-btn { background: var(--warm-white); color: #2E2E2E; border-color: transparent; }
+.entry .role-btn:hover { background: #ffffff; border-color: transparent; }
+.entry .role-btn:focus-visible { outline-color: var(--entry-ink); }
 .more-links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 18px 0 40px; font-size: 16px; }
 .more-links small { font-size: 14px; color: var(--ink-soft); }
 .hint { font-size: 15px; color: var(--ink-soft); margin: -24px 0 40px; }   /* add to the Home Screen (R5-20) */
@@ -478,3 +489,44 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 .mx { display: inline-block; width: 0.7em; height: 0.7em; vertical-align: -0.05em; fill: currentColor; }
 /* the cross mark after "sign of the cross," set in Cardo as the bulletins set it; the line height holds (ruling 60) */
 .cx { font-family: "Cardo", serif; font-weight: 400; font-style: normal; line-height: 0; }
+
+/* The quiz (rulings 17, 22, and 428; v39, begun December 16, 2026) */
+.quiz h1 { margin-top: 18px; }
+.quiz .quiz-q { font-size: 23px; line-height: 1.35; }
+.quiz-count { margin: 18px 0 0; color: var(--ink-soft); font-size: 15px; }
+.quiz-field { border: 0; padding: 0; margin: 16px 0; }
+.quiz-field legend { font-weight: 700; margin-bottom: 8px; }
+.quiz-tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+.quiz-opt { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); cursor: pointer; min-height: 44px; }
+.quiz-opt small { color: var(--ink-soft); margin-left: auto; font-size: 13px; white-space: nowrap; }
+.quiz-choice { margin-bottom: 8px; }
+.quiz-opt input { flex: none; }
+.quiz-text input, .quiz-extra input { font: inherit; font-size: 18px; padding: 9px 11px; border: 1px solid var(--rule-strong); border-radius: 8px; width: 100%; max-width: 420px; background: var(--paper); color: var(--ink); }
+.quiz-extra { margin: 12px 0; font-size: 15px; }
+.quiz-extra input { font-size: 16px; max-width: 180px; margin: 0 6px; }
+.quiz-order { padding-left: 1.4em; }
+.quiz-order li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.quiz-order li > span:first-child { display: inline-block; min-width: 60%; }
+.quiz-move { display: inline-flex; gap: 6px; margin-left: 8px; }
+.btn.small { min-height: 34px; padding: 4px 10px; font-size: 14px; }
+.quiz-plan { width: 100%; max-height: 52vh; border: 1px solid var(--rule); border-radius: 8px; touch-action: manipulation; cursor: crosshair; }
+.quiz-ring { fill: none; stroke: var(--act); stroke-width: 2.5; }
+.quiz-tap { fill: var(--focus); }
+.quiz-verdict { font-weight: 700; font-size: 18px; margin-top: 14px; }
+.quiz-verdict.ok span { color: #2F7A4B; }
+.quiz-verdict.no span { color: var(--act); }
+.quiz-tag { font-size: 13px; padding: 1px 6px; border-radius: 6px; border: 1px solid currentColor; margin-left: 6px; }
+.quiz-tag.ok { color: #2F7A4B; }
+.quiz-tag.no { color: var(--act); }
+.quiz-answer b { font-size: 18px; }
+.quiz-pron { color: var(--ink-soft); font-size: 15px; margin-left: 6px; }
+.quiz-explain, .quiz-desc, .quiz-where { color: var(--ink-soft); font-size: 15px; }
+.quiz-note { background: var(--paper-2); border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; }
+.quiz-h2 { font-size: 20px; margin-top: 26px; }
+.quiz-history, .quiz-missed { padding-left: 1.3em; }
+.quiz-missed li { margin-bottom: 12px; }
+.quiz-missed p { margin: 2px 0; }
+.quiz.kids .quiz-q { font-size: 28px; }
+.quiz.kids .quiz-opt { font-size: 20px; }
+@media (prefers-reduced-motion: no-preference) { .quiz-ring { animation: quizpulse 1.6s ease-in-out 2; } }
+@keyframes quizpulse { 50% { stroke-width: 5; } }

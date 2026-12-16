@@ -297,6 +297,7 @@
     else if (seg[0] === "cards") viewCards(seg[1] || "C");
     else if (seg[0] === "search") viewSearch(q.get("q") || "");
     else if (seg[0] === "credits") viewCredits();
+    else if (seg[0] === "quiz" && D.meta.quiz) viewQuiz(seg.slice(1), q);
     else viewHome("That link is incomplete. Start from here.");   // an unknown or damaged address
     wireToolbarHeight();
     // on going to another view the keyboard's place goes to the view's heading, unless the view has put it on a control
@@ -308,6 +309,22 @@
   }
   let moved = false;
   window.addEventListener("hashchange", route);
+
+  /* The quiz (rulings 17, 22, and 428; v39): its bank (quiz.js) and its view (quiz-view.js) are fetched only when it is
+     opened, with the app's own version tag, and the service worker keeps both for the offline copy. */
+  const TAG = ((document.querySelector('script[src*="app.js"]') || {}).src || "").split("?v=")[1] || "";
+  let quizLoading = null;
+  function loadScript(src) {
+    return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+  function viewQuiz(seg, query) {
+    document.title = "Quiz | Trinity Customary";
+    main.innerHTML = `<div class="wrap narrow"><h1>Quiz yourself</h1><p>Loading the questions...</p></div>`;
+    quizLoading = quizLoading || Promise.all([loadScript(`quiz.js?v=${TAG}`), loadScript(`quiz-view.js?v=${TAG}`)]);
+    const at = location.hash;
+    quizLoading.then(() => { if (location.hash === at) window.CustomaryQuiz.render({ main, D, esc, prefs }, seg, query); })
+      .catch(() => { quizLoading = null; main.innerHTML = `<div class="wrap narrow"><h1>Quiz yourself</h1><p>The quiz could not be loaded. It needs a connection the first time.</p></div>`; });
+  }
 
   const offMark = '<span class="offmark">Offline copy</span>';   // shown by the stylesheet only when the device has no connection
   const banner = () => `<div class="banner"><b>${esc(VERSION)}.</b> ${offMark} ${EFFECTIVE ? `Effective ${esc(EFFECTIVE)}. ` : ""}${DRAFT ? "This app is a prototype. " : ""}${esc(draftMark(D.meta.note))} ${esc(CORRECTIONS)}</div>`;
@@ -350,6 +367,7 @@
         <a href="#/search">Search the customary</a>
         <span><a href="${esc(HC)}">Hard copy (PDF)</a> <small><span class="hc-size"></span>${HC_OUT ? "Needs a connection; the file is saved to the device." : `Needs a connection the first time. <a href="${esc(HC)}" download>Download</a>`}</small></span>
         <a href="#/credits">Credits and licence</a>
+        ${D.meta.quiz ? '<a href="#/quiz">Quiz yourself</a>' : ""}
       </div>
       ${installed() ? "" : `<p class="hint">On a phone or tablet, add the customary to the Home Screen (in the browser's Share or menu button) so that it stays on the device for use offline.</p>`}
     </div>`;
@@ -994,7 +1012,7 @@
     if (!named(partsFor(true)) && !named(partsFor(false))) {
       main.innerHTML = `<div class="wrap narrow">
         <div class="role-head">${icon(code)}<h1>${esc(role.name)}</h1></div>
-        <p class="role-sub">Other roles: ${otherRoles(code)}. <a href="#/role/choose">Choose my role</a></p>
+        <p class="role-sub">Other roles: ${otherRoles(code)}. <a href="#/role/choose">Choose my role</a>${D.meta.quiz ? ` <a href="#/quiz/${esc(code)}">Quiz me on this role</a>` : ""}</p>
         ${banner()}
         <div class="none-yet">${code === "LEM" ? lemNote() : notNamed(role)}</div>
       </div>`;
@@ -1064,7 +1082,7 @@
             <div class="legend"><span>${icon(code)}${esc(role.name)} in colour; everyone else in gray</span>${FACING_KEY}</div></aside>
           <div class="text-pane">
             <div class="role-head">${icon(code)}<h1>${esc(role.name)}</h1></div>
-            <p class="role-sub">Your part, with the cues the customary gives. Tap a step to see it on the diagram.${code === "LEM" ? " What everyone does is shown in Sections 3 and 5, and folded elsewhere." : ""} Other roles: ${otherRoles(code)}. <a href="#/role/choose">Choose my role</a></p>
+            <p class="role-sub">Your part, with the cues the customary gives. Tap a step to see it on the diagram.${code === "LEM" ? " What everyone does is shown in Sections 3 and 5, and folded elsewhere." : ""} Other roles: ${otherRoles(code)}. <a href="#/role/choose">Choose my role</a>${D.meta.quiz ? ` <a href="#/quiz/${esc(code)}">Quiz me on this role</a>` : ""}</p>
             ${banner()}${none}${body}
           </div></div></div>`;
       wireToolbar(render);
