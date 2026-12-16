@@ -229,6 +229,8 @@
   /* ------------------------------------------------------------ shell */
   document.documentElement.dataset.theme = prefs.theme || "";
   const header = document.querySelector(".topbar");
+  // the quiz in the top menu (v39), shown when the build carries it (meta.quiz)
+  { const qn = header.querySelector('.nav a[data-nav="quiz"]'); if (qn) qn.hidden = !D.meta.quiz; }
   // the theme button's spoken name holds the word it shows, and is renewed with it
   const nameTheme = () => {
     const t = prefs.theme === "" ? "Auto" : prefs.theme === "dark" ? "Dark" : "Light", b = header.querySelector(".theme-btn");
@@ -356,6 +358,9 @@
           <p>Your part alone, with the cues the customary gives and what the others are doing.</p>
           <div class="role-picker">${rolePicker()}</div>
         </div>
+        ${D.meta.quiz ? `<a class="entry" href="#/quiz"><h2>Quiz yourself</h2>
+          <p>Questions drawn at random from the whole customary, the liturgy, or your own role, from 10 to 100 at a time, with the answer and where it stands after each one.</p>
+          <span class="go">Start a quiz</span></a>` : ""}
       </div>
       <div class="howto">
         <div><b>Read at your depth</b>Start with the system to learn why, the liturgy to see everyone at once, or your role to learn your part.</div>
@@ -367,7 +372,6 @@
         <a href="#/search">Search the customary</a>
         <span><a href="${esc(HC)}">Hard copy (PDF)</a> <small><span class="hc-size"></span>${HC_OUT ? "Needs a connection; the file is saved to the device." : `Needs a connection the first time. <a href="${esc(HC)}" download>Download</a>`}</small></span>
         <a href="#/credits">Credits and licence</a>
-        ${D.meta.quiz ? '<a href="#/quiz">Quiz yourself</a>' : ""}
       </div>
       ${installed() ? "" : `<p class="hint">On a phone or tablet, add the customary to the Home Screen (in the browser's Share or menu button) so that it stays on the device for use offline.</p>`}
     </div>`;

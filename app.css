@@ -114,7 +114,9 @@ body.has-newer .showdg { bottom: calc(74px + env(safe-area-inset-bottom)); }
 .hero h1 { font-size: clamp(30px, 5vw, 46px); }
 .hero .sub { font-size: 19px; color: var(--ink-soft); margin-top: 8px; }
 .entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 10px; }
-@media (max-width: 900px) { .entry-grid { grid-template-columns: 1fr; } }
+.entry-grid:has(> .entry:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* with the quiz (v39) */
+@media (max-width: 1200px) { .entry-grid:has(> .entry:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .entry-grid, .entry-grid:has(> .entry:nth-child(4)) { grid-template-columns: 1fr; } }
 .entry { display: block; text-decoration: none; background: var(--entry-bg); color: var(--entry-ink); border: 1px solid transparent; border-radius: var(--radius);
   padding: 18px 18px 16px; box-shadow: var(--shadow); }
 a.entry:hover { background: var(--entry-bg-hover); }
@@ -530,3 +532,5 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 .quiz.kids .quiz-opt { font-size: 20px; }
 @media (prefers-reduced-motion: no-preference) { .quiz-ring { animation: quizpulse 1.6s ease-in-out 2; } }
 @keyframes quizpulse { 50% { stroke-width: 5; } }
+/* six items in the top menu with the quiz (v39): on a phone they share the width, so none hides behind the edge */
+@media (max-width: 640px) { .nav { justify-content: space-between; gap: 0; } .nav a { padding: 7px 5px; font-size: 14.5px; } }

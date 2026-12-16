@@ -111,23 +111,27 @@
   function boxes() {
     if (BOXES) return BOXES;
     BOXES = {};
-    for (const q of X.Q.questions) if (q.place && q.place.label && q.place.bbox) BOXES[q.place.label] = q.place;
+    for (const q of X.Q.questions) if (q.place && q.place.label) BOXES[q.place.label] = q.place;
     return BOXES;
   }
+  /* The whole object outlined (its "ring": the box that holds all its parts), a little outside its lines. */
+  const ringRect = (r) => `<rect class="quiz-ring" x="${r[0] - 3}" y="${r[1] - 3}" width="${r[2] + 6}" height="${r[3] + 6}" rx="3"></rect>`;
   function planSvg(place, ring) {
-    const vb = place.viewBox || [240, 140, 420, 280];
-    const pt = place.point || [place.bbox[0] + place.bbox[2] / 2, place.bbox[1] + place.bbox[3] / 2];
+    const vb = place.viewBox || [240, 140, 480, 300];
     return `<svg class="plan-svg quiz-plan" viewBox="${vb.join(" ")}" role="img" aria-label="Floor plan of Trinity Church, the place names hidden">
       <rect class="plan-paper" x="-500" y="-500" width="1900" height="2200"></rect>
       <g class="plan-base">${X.D.plan.base}</g>
-      ${ring ? `<circle class="quiz-ring" cx="${pt[0]}" cy="${pt[1]}" r="${place.radius || 14}"></circle>` : ""}
+      ${ring ? ringRect(place.ring) : ""}
       <g class="quiz-marks"></g></svg>`;
   }
-  function hit(place, x, y) {
-    const inBox = (p) => { if (!p || !p.bbox) return false; const [bx, by, bw, bh] = p.bbox, pad = 6; return x >= bx - pad && x <= bx + bw + pad && y >= by - pad && y <= by + bh + pad; };
-    const near = (p) => p && p.point && Math.hypot(x - p.point[0], y - p.point[1]) <= (p.radius || 14);
-    if (inBox(place) || near(place)) return true;
-    return (place.also || []).some((id) => inBox(boxes()[id]) || near(boxes()[id]));
+  /* A tap counts on the object's outline (its "targets", read off the drawn plan) or on its label's own box, here or
+     on another label of the same place (the two choir rails). */
+  function hit(place, x, y, slack) {
+    const inR = (r, pad) => r && x >= r[0] - pad && x <= r[0] + r[2] + pad && y >= r[1] - pad && y <= r[1] + r[3] + pad;
+    const s = Math.max(3, slack || 0);               // a finger's allowance: 4 screen pixels where the plan is drawn small
+    const on = (p) => p && ((p.targets || []).some((r) => inR(r, s)) || inR(p.bbox, 2));
+    if (on(place)) return true;
+    return (place.also || []).some((id) => on(boxes()[id]));
   }
 
   /* ---------------------------------------------------------------- the start screen */
@@ -183,7 +187,7 @@
       body = `<fieldset class="quiz-field"><legend class="sr">Choices</legend>${opts.map((o, k) => `<label class="quiz-opt quiz-choice"><input type="radio" name="ans" value="${k}"> <span>${esc(o)}</span></label>`).join("")}</fieldset>`;
       S.opts = opts;
     } else if (q.type === "text" || q.type === "name") {
-      const desc = q.type === "name" ? `${planSvg(q.place, true)}${q.explain && !norm(q.explain).includes(norm(q.answer)) ? `<p class="quiz-desc"><span class="sr">For a screen reader: </span>The place: ${esc(q.explain)}.</p>` : ""}` : "";
+      const desc = q.type === "name" ? `${planSvg(q.place, true)}${q.explain && !norm(q.explain).includes(norm(q.answer)) ? `<p class="sr">The place marked: ${esc(q.explain)}.</p>` : ""}` : "";
       body = `${desc}<label class="quiz-text"><span class="sr">Your answer</span><input type="text" name="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your answer"></label>`;
     } else if (q.type === "order") {
       let items = shuffle(q.items);
@@ -229,6 +233,7 @@
       const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
       const at = p.matrixTransform(svg.getScreenCTM().inverse());
       S.tap = [at.x, at.y]; S.list = false;
+      S.slack = 4 / (svg.getScreenCTM().a || 1);   // 4 screen pixels, in plan units
       svg.querySelector(".quiz-marks").innerHTML = `<circle class="quiz-tap" cx="${at.x}" cy="${at.y}" r="4"></circle>`;
     });
     X.main.querySelector(".quiz-listmode").addEventListener("click", (e) => {
@@ -263,15 +268,14 @@
       ok = S.order.every((x, j) => x === q.items[j]);
     } else if (q.type === "click") {
       if (!S.tap) { say("Tap the plan first, or choose from a list."); return; }
-      ok = hit(q.place, S.tap[0], S.tap[1]);
+      ok = hit(q.place, S.tap[0], S.tap[1], S.slack);
     }
     if (ok) S.score++; else S.missed.push(q);
     X.main.querySelector(".quiz-check").remove();
     X.main.querySelectorAll(".quiz-body input, .quiz-body button").forEach((el) => { el.disabled = true; });
     if (q.type === "click") {
       const svg = X.main.querySelector(".quiz-plan"), pl = q.place;
-      const pt = pl.point || [pl.bbox[0] + pl.bbox[2] / 2, pl.bbox[1] + pl.bbox[3] / 2];
-      if (svg) svg.querySelector(".quiz-marks").innerHTML += `<circle class="quiz-ring" cx="${pt[0]}" cy="${pt[1]}" r="${pl.radius || 14}"></circle>`;
+      if (svg) svg.querySelector(".quiz-marks").innerHTML += [pl.ring].concat((pl.also || []).map((id) => boxes()[id] && boxes()[id].ring)).filter(Boolean).map(ringRect).join("");
     }
     if (q.type === "mc" || (q.type === "click" && S.list)) {
       X.main.querySelectorAll(".quiz-choice").forEach((l) => {
