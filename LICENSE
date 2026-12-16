@@ -1,0 +1,65 @@
+Customary for the Holy Eucharist, Rite II
+Trinity Episcopal Church, Oshkosh, Wisconsin
+
+This site holds the parish's customary and the app that shows it. The text and the drawings are the parish's, with all
+rights reserved; the app's code is under the MIT License; and some works of others are used, as set out below.
+
+
+1. THE TEXT AND THE DRAWINGS: ALL RIGHTS RESERVED
+
+Copyright (c) 2026 Trinity Episcopal Church, Oshkosh, Wisconsin. All rights reserved.
+
+The text of the customary and its drawings are not under the MIT License. They are in these files:
+
+  data.js                   the customary's text, the floor plan, and the role icons
+  linear.js                 the customary's text, as the hard copy's flow layout reads it
+  toc-pages.js              the hard copy's contents page numbers
+  scenes.js                 the drawings: where each minister stands and moves at each step, with the captions
+  icon.svg, apple-touch-icon.png    the app's icon
+  customary-hard-copy.pdf   the hard copy (in the public repository it is attached to each version's release,
+                            not kept with these files)
+
+The floor plan and the role icons come from the parish's own drawing of the church.
+
+
+2. THE APP'S CODE: THE MIT LICENSE
+
+These files are the app's code:
+
+  index.html, print.html, app.js, engine.js, textview.js, print.js, sw.js, app.css, print.css, manifest.webmanifest
+
+MIT License
+
+Copyright (c) 2026 Trinity Episcopal Church
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+3. THE WORKS OF OTHERS
+
+The Book of Common Prayer (1979): its texts, quoted in data.js, are in the public domain.
+
+Enriching Our Worship 1 © 1998 The Church Pension Fund. The parish's own copy of the app prints its Eucharistic
+Prayer 1 in the Text view, for the congregation's own use, as the book allows; the public copy leaves its words out and
+gives it by its cue phrases only.
+
+The fonts in fonts/ (Quattrocento, Quattrocento Sans, and Cardo) are used under the SIL Open Font License,
+Version 1.1, whose full text, with each font's copyright, is in fonts/OFL.txt.
+
+The books the customary quotes, and the other credits, are named on the app's Credits page.

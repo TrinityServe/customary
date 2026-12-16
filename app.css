@@ -1,0 +1,480 @@
+/* Customary app. House type: Quattrocento for headings, Quattrocento Sans for text. */
+@font-face { font-family: "Quattrocento"; src: local("Quattrocento"), url("fonts/Quattrocento-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quattrocento"; src: local("Quattrocento Bold"), local("Quattrocento-Bold"), url("fonts/Quattrocento-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Quattrocento Sans"; src: local("Quattrocento Sans"), url("fonts/QuattrocentoSans-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quattrocento Sans"; src: local("Quattrocento Sans Bold"), local("QuattrocentoSans-Bold"), url("fonts/QuattrocentoSans-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Quattrocento Sans"; src: local("Quattrocento Sans Italic"), local("QuattrocentoSans-Italic"), url("fonts/QuattrocentoSans-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Quattrocento Sans"; src: local("Quattrocento Sans Bold Italic"), local("QuattrocentoSans-BoldItalic"), url("fonts/QuattrocentoSans-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Cardo"; src: local("Cardo"), local("Cardo-Regular"), url("fonts/Cardo-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+2629; }
+
+:root {
+  --ink: #2E2E2E;
+  --ink-soft: #5b5b5b;
+  --ink-faint: #6e6e6e;                                 /* 5.10 to 1 on the paper, 4.68 on paper-2 */
+  --paper: #ffffff;
+  --paper-2: #f7f5f0;
+  --paper-3: #efebe3;
+  --rule: #e2ddd3;
+  --rule-strong: #c9c2b4;
+  --accent: #7a2e2e;
+  --focus: #1f5e9e;
+  --mark: #f8e89c;                                      /* the search highlight: the yellow #f2d64b at 55 percent on the paper */
+  --act: #b3261e;                                       /* the acts of the Text view, in red: 6.5 to 1 on the paper (December 16, 2026) */
+  --plan-ink: #3a3a3a;
+  --plan-paper: #ffffff;
+  --plan-label: #4a4a4a;
+  --gray-actor: #8c8c8c;                                /* 3.36 to 1 on white; the ring, at 95 percent, 3.11 */
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.06);
+  --serif: "Quattrocento", Georgia, "Times New Roman", serif;
+  --sans: "Quattrocento Sans", "Gill Sans", "Helvetica Neue", Arial, sans-serif;
+  --radius: 10px;
+  --gutter: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #ebe8e2; --ink-soft: #bdb8ae; --ink-faint: #8f8a81;
+    --paper: #18181a; --paper-2: #202024; --paper-3: #2a2a2f;
+    --rule: #34343a; --rule-strong: #4a4a52; --accent: #e3a6a0; --focus: #8ab8ea; --mark: #6f642e; --act: #ff9a8f;
+    --plan-ink: #b9b5ad; --plan-paper: #1d1d20; --plan-label: #cfcac1; --gray-actor: #6f6f75;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #ebe8e2; --ink-soft: #bdb8ae; --ink-faint: #8f8a81;
+  --paper: #18181a; --paper-2: #202024; --paper-3: #2a2a2f;
+  --rule: #34343a; --rule-strong: #4a4a52; --accent: #e3a6a0; --focus: #8ab8ea; --mark: #6f642e; --act: #ff9a8f;
+  --plan-ink: #b9b5ad; --plan-paper: #1d1d20; --plan-label: #cfcac1; --gray-actor: #6f6f75;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--pin, 60px) + 12px); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.5; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 700; line-height: 1.2; margin: 0; }
+p { margin: 0 0 .6em; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--paper); padding: 8px 12px; border: 1px solid var(--rule-strong); z-index: 50; }
+.skip:focus { left: 8px; }
+main:focus { outline: none; }                           /* focus arrives here from the skip link; the whole page needs no ring */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- top bar */
+.topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule); }
+.topbar-inner { max-width: 1400px; margin: 0 auto; padding: 10px var(--gutter); display: flex; align-items: center; gap: 14px; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 18px; text-decoration: none; white-space: nowrap; }
+.brand small { font-family: var(--sans); font-weight: 400; color: var(--ink-soft); font-size: 13px; margin-left: 6px; }
+.nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { text-decoration: none; padding: 7px 10px; border-radius: 8px; font-size: 15px; color: var(--ink-soft); white-space: nowrap; }
+.nav a:hover { background: var(--paper-2); color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); background: var(--paper-3); font-weight: 700; }
+.theme-btn { border: 1px solid var(--rule); background: var(--paper); border-radius: 8px; padding: 6px 9px; cursor: pointer; font-size: 14px; }
+@media (max-width: 640px) {
+  .brand small { display: none; }
+  .topbar-inner { flex-wrap: wrap; row-gap: 6px; }
+  .nav { order: 3; width: 100%; margin-left: 0; }
+  .theme-btn { margin-left: auto; }
+}
+
+.wrap { max-width: 1400px; margin: 0 auto; padding: 0 var(--gutter); }
+.narrow { max-width: 860px; }
+.banner { margin: 16px 0; padding: 10px 14px; border: 1px solid var(--rule-strong); border-left: 4px solid var(--accent); background: var(--paper-2);
+  border-radius: 8px; font-size: 15px; color: var(--ink-soft); }
+.banner b { color: var(--ink); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0; padding: 10px 14px; border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--focus); border-radius: 8px; font-size: 15px; }
+.offmark { display: none; padding: 0 6px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--paper); color: var(--ink-soft);
+  font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+html.offline .offmark { display: inline-block; }
+
+/* ---------- a newer version is ready: a bar at the foot of every view */
+.newer-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--paper); font-size: 15px; line-height: 1.3; }
+.newer-bar:empty { display: none; }
+.newer-bar .btn { flex: none; min-height: 36px; padding: 5px 14px; color: var(--ink); }
+body.has-newer { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+body.has-newer .showdg { bottom: calc(74px + env(safe-area-inset-bottom)); }
+
+/* ---------- home */
+.hero { padding: 40px 0 8px; }
+.eyebrow { font-size: 14px; letter-spacing: .02em; color: var(--ink-soft); margin-bottom: 6px; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); }
+.hero .sub { font-size: 19px; color: var(--ink-soft); margin-top: 8px; }
+.entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 10px; }
+@media (max-width: 900px) { .entry-grid { grid-template-columns: 1fr; } }
+.entry { display: block; text-decoration: none; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 18px 18px 16px;
+  box-shadow: var(--shadow); }
+a.entry:hover { border-color: var(--rule-strong); }
+.entry h2 { font-size: 23px; margin-bottom: 6px; }
+.entry p { color: var(--ink-soft); font-size: 16px; }
+.entry .go { font-size: 15px; font-weight: 700; }
+.role-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin-top: 10px; }
+.role-btn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; text-decoration: none;
+  background: var(--paper); font-size: 15px; min-height: 44px; }
+.role-btn:hover { border-color: var(--rule-strong); background: var(--paper-2); }
+.role-btn svg { width: 22px; height: 22px; flex: none; }
+.more-links { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 18px 0 40px; font-size: 16px; }
+.more-links small { font-size: 14px; color: var(--ink-soft); }
+.hint { font-size: 15px; color: var(--ink-soft); margin: -24px 0 40px; }   /* add to the Home Screen (R5-20) */
+.howto { margin: 28px 0 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.howto div { border-top: 1px solid var(--rule); padding-top: 10px; color: var(--ink-soft); font-size: 15px; }
+.howto b { color: var(--ink); display: block; font-family: var(--serif); font-size: 17px; margin-bottom: 2px; }
+@media (max-width: 900px) { .howto { grid-template-columns: 1fr; } }
+
+/* ---------- toolbars and chips */
+/* --bar-top and --pin are set by app.js from the bars' measured heights (v35, finding R5-02): the header's height where
+   it is pinned, and the bottom of the header and the toolbar together; what is pinned under them takes --pin */
+.toolbar { position: sticky; top: var(--bar-top, 57px); z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 8px 0; }
+.toolbar-inner { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 9px; overflow: hidden; }
+.seg button { border: 0; background: var(--paper); padding: 7px 11px; cursor: pointer; font-size: 15px; min-height: 38px; }
+.seg button + button { border-left: 1px solid var(--rule-strong); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.tool-label { font-size: 13px; color: var(--ink-soft); margin-right: 2px; }
+.tool-pair { display: inline-flex; align-items: center; gap: 14px; }   /* a label kept on the line with its control */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule-strong); background: var(--paper); border-radius: 999px;
+  padding: 5px 11px 5px 7px; cursor: pointer; font-size: 14px; min-height: 36px; }
+.chip svg { width: 18px; height: 18px; }
+.chip[aria-pressed="true"], .chip[aria-current="page"] { border-color: var(--role, var(--ink)); background: color-mix(in srgb, var(--role, var(--ink)) 12%, var(--paper)); font-weight: 700; }
+.chip.all[aria-pressed="true"] { background: var(--paper-3); }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--ink); }
+@media (max-width: 640px) { .toolbar { top: var(--bar-top, 92px); } }
+/* "Show" kept on the line with its chips on a phone, where the chips scroll sideways (v35, finding R5-22); on a wider
+   screen the label and the chips wrap as separate items, as before, so the bar stays as low as it can */
+.tool-show { display: contents; }
+@media (max-width: 640px) { .tool-show { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; flex: 1 1 100%; } .tool-show .chips { min-width: 0; } }
+.toolbar .view-h { font-family: var(--sans); font-size: 17px; font-weight: 700; line-height: 1.5; }
+/* below 760 the layout is always a list (effectiveLayout in app.js), so the Layout control is not offered there */
+@media (max-width: 759.98px) { .toolbar .hide-sm { display: none; } }
+
+/* ---------- liturgy layout */
+.lit { display: grid; grid-template-columns: minmax(330px, 40%) minmax(0, 1fr); gap: 22px; align-items: start; }
+.lit.nodiagram { grid-template-columns: minmax(0, 1fr); }
+/* a hidden diagram keeps its bar, where the pane's head was, with "Show diagram" in it (the Rector, December 16, 2026) */
+.lit.nodiagram .diagram-pane { position: sticky; top: var(--pin, 118px); z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); pointer-events: auto; }
+.lit.nodiagram .diagram-pane .dg, .lit.nodiagram .diagram-pane .legend,
+.lit.nodiagram .pane-head .peek, .lit.nodiagram .pane-head .fold { display: none !important; }
+.lit.nodiagram .diagram-pane .pane-head { margin: 0; padding: 6px 0; background: var(--paper); }
+.diagram-pane { position: sticky; top: var(--pin, 118px); }
+@media (max-width: 1100px) {
+  .lit { grid-template-columns: minmax(0, 1fr); }
+  .diagram-pane { top: var(--pin, 112px); z-index: 10; background: var(--paper); padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+  .diagram-pane .plan-svg { max-height: 36vh; }
+}
+@media (max-width: 640px) { .diagram-pane { top: var(--pin, 0px); } .diagram-pane .plan-svg { max-height: 30vh; } }
+.pane-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.pane-head .where { font-size: 14px; color: var(--ink-soft); min-width: 0; }
+.link-btn { border: 0; background: none; padding: 4px 6px; cursor: pointer; color: var(--ink-soft); text-decoration: underline; font-size: 14px; }
+
+.diagram { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--plan-paper); overflow: hidden; }
+.diagram.empty .diagram-figure { display: grid; place-items: center; min-height: 160px; }
+.diagram.empty .diagram-figure::after { content: "No diagram for this part yet."; color: var(--ink-faint); font-size: 15px; }
+.diagram.empty .plan-svg, .diagram.empty .diagram-controls, .diagram.empty .diagram-caption { display: none; }
+.plan-svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.plan-paper { fill: var(--plan-paper); }
+.plan-base [stroke="#000000"] { stroke: var(--plan-ink); }
+.plan-base [fill="#000000"] { fill: var(--plan-ink); }
+.plan-base [fill="#ffffff"] { fill: var(--plan-paper); }
+.plan-labels text { fill: var(--plan-label); }
+.plan-labels [fill="#ffffff"] { fill: var(--plan-paper); }
+.actor { color: var(--gray-actor); }
+.actor .halo { fill: var(--plan-paper); stroke: currentColor; stroke-width: .7; opacity: .95; }
+.actor.sel .halo { stroke-width: 1.1; }
+.actor .facing { fill: currentColor; }
+.actor.ghost { opacity: .32; }
+.mark-ring { fill: none; stroke-width: 1.4; stroke: var(--ink); }
+.move { fill: none; stroke-width: 1.6; stroke-dasharray: 4 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.diagram-caption { min-height: 2.9em; padding: 8px 12px 4px; font-size: 14.5px; line-height: 1.35; color: var(--ink-soft); border-top: 1px solid var(--rule); background: var(--paper); }
+.diagram-caption b { color: var(--ink); }
+.cap-step { display: inline-block; font-weight: 700; color: var(--ink); margin-right: 8px; padding: 0 7px; border: 1px solid var(--rule-strong); border-radius: 6px; font-size: 13px; }
+.diagram-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px 10px; background: var(--paper); }
+.diagram-controls button { border: 1px solid var(--rule-strong); background: var(--paper); border-radius: 8px; padding: 6px 11px; cursor: pointer; min-height: 38px; font-size: 15px; }
+.diagram-controls button:hover { background: var(--paper-2); }
+.diagram-controls .chk { margin-left: auto; font-size: 14px; }
+/* the playback speed (the Rector, December 16, 2026) */
+.diagram-controls .spd { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.diagram-controls .spd select { font: inherit; font-size: 14px; min-height: 38px; padding: 4px 6px; border: 1px solid var(--rule-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-soft); padding: 6px 2px 0; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend svg { width: 16px; height: 16px; }
+
+/* ---------- the walk-through */
+.text-pane { min-width: 0; padding-bottom: 60vh; }
+.sec-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
+.sec-nav a { font-size: 14px; text-decoration: none; padding: 5px 10px; border: 1px solid var(--rule); border-radius: 999px; }
+.sec-nav a:hover { background: var(--paper-2); }
+.part { margin: 26px 0 10px; }
+.sec-title { font-size: 30px; margin: 30px 0 6px; padding-top: 6px; border-top: 2px solid var(--ink); }
+.part-title { font-size: 22px; margin: 18px 0 4px; color: var(--ink-soft); font-family: var(--sans); font-weight: 700; letter-spacing: .01em; }
+.moment { margin: 22px 0 8px; }
+.moment > h3, .moment > h4 { font-size: 21px; margin-bottom: 4px; }   /* h4 under a part's h3 in the liturgy (R5-12) */
+.cue { font-size: 15.5px; color: var(--ink-soft); margin: 2px 0 8px; }
+.cue b { color: var(--accent); font-weight: 700; }
+.mom-intro { font-size: 15.5px; color: var(--ink-soft); font-style: italic; }
+details.intro { margin: 8px 0 14px; border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; background: var(--paper-2); font-size: 16px; }
+details.intro summary { cursor: pointer; font-weight: 700; }
+details.intro ul { padding-left: 1.1em; }
+
+.cols-head { display: grid; gap: 0 14px; position: sticky; top: var(--pin, 118px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule-strong);
+  padding: 6px 0 5px 8px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+@media (max-width: 1100px) { .cols-head { position: static; } }
+.cols-head .h { display: flex; align-items: center; gap: 6px; }
+.cols-head svg { width: 18px; height: 18px; }
+/* the active step's bar stands clear of the step's number (v35, finding R5-16) */
+.step { border-bottom: 1px solid var(--rule); padding: 9px 0 8px 8px; scroll-margin-top: 130px; border-radius: 6px; transition: background .25s; cursor: pointer; }
+.step:hover { background: color-mix(in srgb, var(--paper-2) 70%, transparent); }
+.step.active { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--accent); }
+.step .num { font-family: var(--serif); font-weight: 700; font-size: 17px; color: var(--ink); }
+.stepbtn { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+.step.cols { display: grid; gap: 4px 14px; }
+.step.cols .cell { font-size: 15.5px; line-height: 1.45; min-width: 0; }
+.step.cols .cell.span { grid-column: 2 / -1; }
+/* after a cue or an entry for everyone, which fill a row, the roles' cells start again under the first heading, not in the number column */
+.step.cols .stepcue + .cell:not(.span), .step.cols .cell.span + .cell:not(.span) { grid-column-start: 2; }
+.step .who { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 1px; }
+.step .who svg { width: 15px; height: 15px; }
+.step .stepcue { grid-column: 2 / -1; font-size: 14.5px; color: var(--ink-soft); }
+.step .stepcue b { color: var(--accent); }
+/* the role cues (December 16, 2026): each just above its role's entry, marked "Cue:"; in columns, a cue over an entry
+   for everyone, or over another role's entry, takes the full width */
+.rolecue { font-size: 14.5px; line-height: 1.4; color: var(--ink-soft); margin: 0 0 3px; }
+.rolecue b { color: var(--accent); font-weight: 700; }
+.step.cols .rolecue.span, .step.cols .steptag { grid-column: 2 / -1; }
+.step.cols .rolecue.span + .cell:not(.span), .step.cols .steptag + .cell:not(.span) { grid-column-start: 2; }
+/* the Cues / Text view (December 16, 2026; held item 30): the switch at the head of the span, from the Sursum Corda to
+   the fraction, and in Text the chosen prayer's words, the people's parts in bold, each act in red above its word.
+   Without colour an act is still told from the words: it is smaller, in italic, ruled at the left, and led by its
+   roles' mark; the word it stands on is underlined; a rubric has no mark and no rule. */
+.viewswitch { margin: 8px 0 10px; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper-2); }
+.viewswitch .vs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.viewswitch .tool-label { font-weight: 700; color: var(--ink); }
+.tv-choose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; font-size: 15px; color: var(--ink-soft); }
+.textmoment > h3, .textmoment > h4 { margin-bottom: 2px; }
+.textblock .tv-cue { margin: 0 0 12px; }                /* the cue of the step where the words begin (R2-F3) */
+.step.textblock { cursor: auto; padding: 6px 0 18px; border-bottom: 1px solid var(--rule); }
+.step.textblock:hover, .step.textblock.active { background: none; box-shadow: none; }
+.tv-head { font-size: 14.5px; color: var(--ink-soft); margin: 0 0 4px; }
+.tv-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; }
+.tv-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.tx { font-family: var(--serif); font-size: 19px; line-height: 1.55; margin: 0 0 .65em; }
+.tx.k-p, .tx.k-cp { font-weight: 700; }
+.tx.k-rubric { font-family: var(--sans); font-style: italic; font-size: 14.5px; line-height: 1.4; color: var(--ink-soft); margin: .1em 0 .35em; }
+.tx.k-preface { font-family: var(--sans); font-style: italic; font-size: 15px; color: var(--ink-soft); border: 1px dashed var(--rule-strong); border-radius: 6px; padding: 6px 10px; }
+.tx .pp { font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--ink-soft); border-radius: 4px; padding: 0 6px; margin-right: 8px; }
+.tx-h { font-size: 19px; margin: 16px 0 6px; }
+.tx .spk { font-family: var(--sans); font-style: italic; font-weight: 400; font-size: 13.5px; color: var(--ink-soft); display: inline-block; min-width: 5.4em; }
+.tx.verse .ln { display: block; }
+.tx.verse .ln.i1 { padding-left: 1.4em; }
+.tx.verse .ln.i2 { padding-left: 2.8em; }
+.acts { display: block; margin: .3em 0 .35em; font-family: var(--sans); font-weight: 400; font-size: 14.5px; line-height: 1.4; }
+.act { display: block; color: var(--act); font-style: italic; border-left: 3px solid var(--act); padding: 1px 0 1px 8px; margin: 3px 0; }
+.act strong { font-weight: 700; }
+.ar { display: inline-block; font-family: var(--sans); font-style: normal; font-weight: 700; font-size: 11.5px; letter-spacing: .03em; line-height: 1.35;
+  color: var(--act); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-right: 6px; }
+.tv-key .ar { margin-right: 0; }
+.aw { text-decoration: underline; text-decoration-color: var(--act); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* the diagram while the words are read: on a narrow screen it folds to its bar, the bar keeping a button to look at the
+   places (the pane stays where it stood and lets the text show through, so nothing on the page moves); on a wide one it
+   stays beside the text, smaller, without the Play controls, since no one moves */
+.pane-head .peek { display: none; }
+@media (max-width: 1100px) {
+  .lit.roomy:not(.peek) .diagram-pane { background: transparent; border-bottom-color: transparent; pointer-events: none; }
+  .lit.roomy:not(.peek) .diagram-pane .dg, .lit.roomy:not(.peek) .diagram-pane .legend { visibility: hidden; }
+  .lit.roomy .diagram-pane .pane-head { pointer-events: auto; background: var(--paper); margin: 0; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+  .lit.roomy .pane-head .peek { display: inline-block; }
+}
+/* no one moves while the words are read: no Play controls, at any width (v35, finding R5-18) */
+.lit.roomy .diagram-pane .diagram-controls { display: none; }
+.pane-head .peek, .pane-head .link-btn { white-space: nowrap; flex: none; }
+@media (min-width: 1101px) {
+  .lit.roomy .diagram-pane .plan-svg { max-height: 40vh; }
+}
+.lit.roomy .cols-head { visibility: hidden; }
+/* phones (ruling 427.23): the diagram starts folded to its bar, which keeps the step's name and a button to open it */
+.pane-head .fold { display: none; }
+@media (max-width: 640px) {
+  .lit:not(.roomy) .pane-head .fold { display: inline-block; }
+  .lit.folded:not(.roomy) .diagram-pane .dg, .lit.folded:not(.roomy) .diagram-pane .legend { display: none; }
+  .lit.folded:not(.roomy) .diagram-pane { padding-bottom: 0; }
+  .lit.folded:not(.roomy) .diagram-pane .pane-head { margin: 0; padding: 6px 0; }
+  .lit.folded:not(.roomy) .pane-head [data-act="hide"] { display: none; }
+}
+/* phones (ruling 427.23): the button back to the top, once the reader is a screen down */
+.to-top { display: none; }
+@media (max-width: 640px) {
+  .to-top.on { display: block; position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+    min-height: 40px; min-width: 52px; padding: 6px 12px; border-radius: 20px; border: 1px solid var(--rule-strong);
+    background: var(--paper); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+  body.has-newer .to-top.on { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}
+/* the Text view's copyright line for Enriching Our Worship 1 (ruling 427.1) */
+.tv-copy { font-size: 13px; color: var(--ink-soft); margin: -2px 0 6px; }
+/* the lay eucharistic minister's page (ruling 427.22): what everyone does, folded outside Sections 3 and 5 */
+details.everyone { margin: 8px 0 14px; border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; }
+details.everyone > summary { cursor: pointer; font-weight: 700; color: var(--ink-soft); }
+/* the credits page (ruling 427.3) */
+.credits h1 { font-size: 30px; margin: 22px 0 6px; }
+.credits pre.licence { white-space: pre-wrap; font-size: 13px; line-height: 1.45; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; overflow-x: auto; }
+
+/* a step that belongs to some Eucharistic Prayers only */
+.steptag { font-size: 13px; font-weight: 700; color: var(--ink-soft); letter-spacing: .02em; margin: 0 0 3px; }
+.step.list { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 2px 8px; }
+.step.list .entries { display: grid; gap: 8px; }
+.step.list .entry-row { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 8px; font-size: 16px; }
+@media (max-width: 640px) { .step.list .entry-row { grid-template-columns: minmax(0, 1fr); gap: 0; } body { font-size: 16px; } }
+.entry-row .txt { min-width: 0; }
+.entry-row .who { padding-top: 2px; }
+.cell p, .entry-row p, .rtext p { margin: 0 0 .35em; }
+.cell ol, .cell ul, .entry-row ol, .entry-row ul, .rtext ol, .rtext ul { margin: .2em 0 .4em; padding-left: 1.2em; }
+.cell table, .entry-row table, .rtext table, .reading table, .summary table { border-collapse: collapse; width: 100%; font-size: 14px; margin: .3em 0 .6em; }
+.cell th, .cell td, .entry-row th, .entry-row td, .rtext th, .rtext td, .reading th, .reading td, .summary th, .summary td {
+  border-bottom: 1px solid var(--rule); padding: 4px 6px; text-align: left; vertical-align: top; }
+.cell th, .entry-row th, .rtext th, .reading th, .summary th { border-bottom: 1px solid var(--rule-strong); }
+.notes { grid-column: 2 / -1; margin-top: 4px; font-size: 14.5px; color: var(--ink-soft); }
+.notes summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--ink-faint); list-style: none; display: inline-flex; gap: 6px; align-items: center; }
+.notes summary::-webkit-details-marker { display: none; }
+.notes summary::before { content: "†"; font-family: var(--serif); }
+.notes[open] summary { color: var(--ink-soft); }
+.notes .note { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--rule-strong); }
+body.shownotes .notes:not([open]) > .note { display: block; }
+.summary { margin: 20px 0 30px; }
+.summary h3 { font-size: 19px; margin-bottom: 4px; }
+.summary .tablewrap, .reading .tablewrap { overflow-x: auto; }
+/* a table in a step's entry scrolls inside its own frame, so a wide one does not widen the page (v35, finding R5-03) */
+.cell .tablewrap, .entry-row .tablewrap, .rtext .tablewrap { overflow-x: auto; max-width: 100%; }
+/* phones: a table of four or more columns keeps a readable width and scrolls sideways inside its frame
+   (the Rector's word, November 23). Where :has() is not known the table stays as it was, squeezed to the screen. */
+@media screen and (max-width: 640px) {
+  .summary .tablewrap table:has(th:nth-child(4)), .reading .tablewrap table:has(th:nth-child(4)),
+  .entry-row .tablewrap table:has(th:nth-child(4)), .rtext .tablewrap table:has(th:nth-child(4)) { min-width: 36rem; }
+  .summary .tablewrap table:has(th:nth-child(6)), .reading .tablewrap table:has(th:nth-child(6)),
+  .entry-row .tablewrap table:has(th:nth-child(6)), .rtext .tablewrap table:has(th:nth-child(6)) { min-width: 44rem; }
+}
+.empty-step { color: var(--ink-faint); font-size: 14px; }
+
+/* ---------- my role */
+.role-head { display: flex; align-items: center; gap: 12px; margin: 20px 0 4px; }
+.role-head svg { width: 42px; height: 42px; }
+.role-head h1 { font-size: 32px; }
+.role-sub { color: var(--ink-soft); margin-bottom: 8px; }
+.rstep { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; margin: 8px 0; cursor: pointer; background: var(--paper); scroll-margin-top: 130px; }
+.rstep.active { border-color: var(--role, var(--accent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--role, var(--accent)) 25%, transparent); }
+.rcue { font-size: 14px; color: var(--ink-soft); margin-bottom: 4px; }
+.rcue .lbl { font-weight: 700; color: var(--accent); margin-right: 4px; }
+.rnum { font-family: var(--serif); font-weight: 700; margin-right: 6px; }
+.rtext { font-size: 16.5px; }
+/* an entry shown for a stand-in's cue, with its role named (v35, finding R1-02) */
+.rtext .lent { margin: 2px 0; }
+.rtext .who, .lent .who { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--ink-soft); }
+.rtext .who svg { width: 15px; height: 15px; }
+.others summary { cursor: pointer; font-size: 14px; color: var(--ink-faint); font-weight: 700; margin-top: 4px; }
+.others .orow { font-size: 14.5px; color: var(--ink-soft); margin: 4px 0; }
+.others .orow b { color: var(--ink); }
+.none-yet { padding: 18px; border: 1px dashed var(--rule-strong); border-radius: 10px; color: var(--ink-soft); margin: 18px 0; }
+
+/* ---------- reading sections (system and sections in reading form) */
+.reading-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+/* the contents: pinned beside the text on a wide screen; folded under "Contents" on a phone (v35, finding R5-22) */
+.tocbox { position: sticky; top: var(--pin, 118px); max-height: calc(100vh - var(--pin, 118px) - 12px); overflow: auto; }
+.tocbox > summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 8px 0 4px; }
+@media (max-width: 900px) { .reading-layout { grid-template-columns: minmax(0, 1fr); } .tocbox { position: static; max-height: none; margin-top: 8px; border: 1px solid var(--rule); border-radius: 8px; padding: 0 10px; } }
+.toc { font-size: 14.5px; padding: 8px 0; }
+.toc a { display: block; text-decoration: none; padding: 3px 8px; border-radius: 6px; color: var(--ink-soft); }
+.toc a:hover { background: var(--paper-2); color: var(--ink); }
+.toc a.l3 { padding-left: 18px; } .toc a.l4 { padding-left: 28px; font-size: 13.5px; }
+.toc .tsec { font-weight: 700; color: var(--ink); margin-top: 8px; }
+.reading { max-width: 820px; padding-bottom: 50vh; }
+.reading h2 { font-size: 28px; margin: 30px 0 8px; padding-top: 8px; border-top: 2px solid var(--ink); }
+.reading h3 { font-size: 21px; margin: 22px 0 6px; }
+.reading h4 { font-size: 17.5px; margin: 16px 0 4px; font-family: var(--sans); }
+.reading ul, .reading ol { padding-left: 1.3em; }
+.reading li { margin: .2em 0; }
+.reading blockquote { margin: .6em 0; padding: 4px 12px; border-left: 3px solid var(--rule-strong); color: var(--ink-soft); }
+.srcnote { display: none; }
+body.shownotes .srcnote { display: inline; color: var(--ink-soft); }
+.srcbtn { border: 1px solid var(--rule); background: var(--paper-2); border-radius: 5px; font-size: 12px; padding: 0 5px; margin: 0 2px; cursor: pointer; color: var(--ink-faint); vertical-align: 1px; }
+body.shownotes .srcbtn { display: none; }
+.srcnote.open { display: inline; color: var(--ink-soft); }
+.form-note { font-size: 14.5px; color: var(--ink-soft); border: 1px dashed var(--rule-strong); padding: 6px 10px; border-radius: 8px; margin: 8px 0; }
+
+/* ---------- search */
+.search-box { width: 100%; font-size: 19px; padding: 12px 14px; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--paper); margin: 18px 0 8px; }
+.results { list-style: none; padding: 0; margin: 0 0 60px; }
+.results li { border-bottom: 1px solid var(--rule); padding: 10px 2px; }
+.results a { text-decoration: none; display: block; }
+.results .where { font-size: 13.5px; color: var(--ink-soft); }
+.results .snip { font-size: 16px; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }   /* dark: the yellow at 40 percent, 4.85 to 1 under the text */
+
+/* ---------- role cards */
+.cards-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+.btn { border: 1px solid var(--rule-strong); background: var(--paper); border-radius: 9px; padding: 8px 14px; cursor: pointer; min-height: 40px; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.showdg { position: fixed; right: 14px; bottom: 14px; z-index: 40; }
+.card-sheet { border: 1px solid var(--rule); border-radius: 10px; padding: 22px 26px; background: var(--paper); box-shadow: var(--shadow); max-width: 820px; margin-bottom: 40px; }
+.card-sheet header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 10px; }
+.card-sheet header svg { width: 38px; height: 38px; }
+.card-sheet h2 { font-size: 26px; }
+.card-sheet .csub { font-size: 14px; color: var(--ink-soft); }
+.card-body { columns: 2 300px; column-gap: 26px; font-size: 14.5px; line-height: 1.38; }
+.card-mom { break-inside: avoid; margin: 0 0 9px; }
+.card-mom h4 { font-family: var(--serif); font-size: 15px; margin: 0 0 2px; }
+.card-mom ol { list-style: none; padding: 0; margin: 0; }
+.card-mom li { display: grid; grid-template-columns: 2.1em 1fr; }
+.card-mom li .n { font-weight: 700; color: var(--ink-soft); }
+/* a card line's cue, before it in small type (December 16, 2026) */
+.card-mom .ccue { display: block; font-size: 85%; line-height: 1.3; color: var(--ink-soft); }
+.card-mom .ccue b { font-weight: 700; }
+.card-foot { margin-top: 10px; font-size: 12px; color: var(--ink-faint); border-top: 1px solid var(--rule); padding-top: 6px; }
+
+/* ---------- footer */
+.sitefoot { border-top: 1px solid var(--rule); margin-top: 40px; padding: 18px var(--gutter) 30px; font-size: 14px; color: var(--ink-soft); }
+.sitefoot .wrap { padding: 0; }
+
+/* ---------- printing role cards from the app */
+@media print {
+  @page { size: 8.5in 11in; margin: 0.6in; }
+  /* three selectors, so that these outweigh the dark theme's tokens whether the reader chose Dark or the device did */
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]) { --ink: #000; --ink-soft: #222; --ink-faint: #444; --paper: #fff; --paper-2: #fff; --paper-3: #fff;
+    --rule: #bbb; --rule-strong: #888; --accent: #000; --act: #b3261e; color-scheme: light; }
+  body { font-size: 11pt; background: #fff; color: #000; }
+  .topbar, .sitefoot, .cards-bar, .banner, .newer-bar, .no-print, .to-top { display: none !important; }
+  .card-sheet { box-shadow: none; border: 0; padding: 0; max-width: none; margin: 0; break-after: page; background: #fff; }
+  .card-body { font-size: 10.5pt; columns: 2; }
+}
+
+/* ---------- phones: the bars scroll away and the diagram pins to the top */
+@media (max-width: 640px) {
+  .topbar { position: static; }
+  .toolbar { position: static; }
+  .toolbar .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding-bottom: 2px; }
+  .toolbar .chips::-webkit-scrollbar { display: none; }
+  .toolbar .chip { flex: none; }
+  .diagram-pane { top: 0; padding-top: 4px; }
+  .diagram-pane .pane-head { margin-top: 2px; }
+  .diagram-pane .plan-svg { max-height: 28vh; }
+  .diagram-pane .legend { padding-top: 2px; }
+  .diagram-pane .legend span:not(.facing-key) { display: none; }   /* the names go, to save height; the key to the facing mark stays */
+  .diagram-controls { padding: 6px 8px 8px; gap: 5px; }
+  .diagram-controls button { padding: 6px 7px; }
+  .diagram-controls .chk { font-size: 13px; gap: 4px; }
+  .diagram-controls .spd-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .diagram-caption { min-height: 2.4em; font-size: 13.5px; padding: 6px 10px 2px; }
+  html { scroll-padding-top: 12px; }
+  .step, .rstep { scroll-margin-top: 46vh; }
+  .cols-head { display: none; }
+}
+
+/* the Maltese cross, drawn because Quattrocento has none; sized to the text so the line height holds */
+.mx { display: inline-block; width: 0.7em; height: 0.7em; vertical-align: -0.05em; fill: currentColor; }
+/* the cross mark after "sign of the cross," set in Cardo as the bulletins set it; the line height holds (ruling 60) */
+.cx { font-family: "Cardo", serif; font-weight: 400; font-style: normal; line-height: 0; }
