@@ -360,7 +360,7 @@
       </section>
       ${banner()}
       <div class="entry-grid">
-        <a class="entry photo-system" href="#/system"><h2>Learn how Trinity serves</h2>
+        <a class="entry photo-system" href="#/system"><h2>Learn how Trinity worships</h2>
           <p>Start with the Rector's introduction, then the principles behind every role: when to bow, stand, and kneel; how to carry things and hand them on; the thurible and the bells; vesting; the church year; and getting ready before the service.</p>
           <span class="go">Read the introduction and principles</span></a>
         <a class="entry photo-liturgy" href="#/liturgy"><h2>Walk through the liturgy</h2>
@@ -377,7 +377,7 @@
       <div class="howto">
         <div><b>Where to begin</b>If you are new to serving, read the principles first to learn why we serve as we do. Open the walk-through to see everyone at once, or choose your role to learn your own part.</div>
         <div><b>Tap a step</b>The plan shows who moves where at that step. Press Play to run through the whole liturgy, or use the arrows to go one step at a time.</div>
-        <div><b>Take the customary with you</b>Print your role card, or use the hard copy in the sacristy binder.</div>
+        <div><b>Print or download the customary</b>Print your role card, download the hard copy (a PDF) to your device, or use the printed copy in the sacristy binder.</div>
       </div>
       <div class="more-links">
         <a href="#/cards">Print role cards</a>
