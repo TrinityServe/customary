@@ -35,8 +35,11 @@
   const angleOf = (f) => (typeof f === "number" ? f : FACE[f]);
   // the Play button's two faces; its spoken name is the word shown, so the glyph is hidden from a screen reader
   const PLAY = `<span aria-hidden="true">&#9654;&#xFE0E; </span>Play`, PAUSE = `<span aria-hidden="true">&#10074;&#10074; </span>Pause`;
-  // the speeds of playback (the Rector, December 16, 2026): the timing of every beat and move is scaled, nothing drawn changes
-  const SPEEDS = [0.5, 1, 1.5, 2];
+  // the speeds of playback (the Rector, December 16, 2026): the timing of every beat and move is scaled, nothing drawn changes.
+  // Later that day: "1x should be what half is now, half should be half of that, and we should go up to 4x": 1x plays at
+  // half the rate of the scenes' own timing (RATE), and the choices run from 0.5x to 4x (4x is the earlier 2x)
+  const SPEEDS = [0.5, 1, 1.5, 2, 3, 4];
+  const RATE = 0.5;
 
   /* ------------------------------------------------------------ compile a part's choreography */
   function compile(scene, opts) {
@@ -175,9 +178,18 @@
     return { svg, labels, paths, actors };
   }
 
+  /* Two layers within the figures' group (the Rector, December 16, 2026): every ring and arrow first, then every icon,
+     so that where figures stand close the rings always lie under the icons, whatever the order they are drawn in. */
+  function figureLayers(g) {
+    let rings = g.querySelector(":scope > g.actor-rings");
+    if (!rings) { rings = el("g", { class: "actor-rings" }, g); el("g", { class: "actor-icons" }, g); }
+    return [rings, g.querySelector(":scope > g.actor-icons")];
+  }
   function drawActor(g, data, id, role, st, size, selected, uid, ghost) {
-    const a = el("g", { class: "actor" + (selected ? " sel" : "") + (ghost ? " ghost" : ""), "data-role": role,
-                        transform: `translate(${st.at[0].toFixed(2)} ${st.at[1].toFixed(2)})` }, g);
+    const [rings, icons] = figureLayers(g);
+    const attrs = () => ({ class: "actor" + (selected ? " sel" : "") + (ghost ? " ghost" : ""), "data-role": role,
+                           transform: `translate(${st.at[0].toFixed(2)} ${st.at[1].toFixed(2)})` });
+    const a = el("g", attrs(), rings), b = el("g", attrs(), icons);
     el("circle", { class: "halo", r: (size * 0.78).toFixed(2) }, a);
     const ang = st.face;
     if (ang != null && !ghost) {
@@ -187,9 +199,14 @@
       const b2 = [Math.cos(ang - 0.42) * r, Math.sin(ang - 0.42) * r];
       el("path", { class: "facing", d: `M${tip[0].toFixed(2)},${tip[1].toFixed(2)} L${b1[0].toFixed(2)},${b1[1].toFixed(2)} L${b2[0].toFixed(2)},${b2[1].toFixed(2)} Z` }, a);
     }
-    el("use", { href: "#ic-" + role + (uid || ""), x: (-size / 2).toFixed(2), y: (-size / 2).toFixed(2),
-                width: size.toFixed(2), height: size.toFixed(2) }, a);
-    return a;
+    // the icon turns with the arrow (the Rector, December 16, 2026: the arrows are sometimes hidden when two people stand
+    // side by side): its top points the way the person faces, upright when facing east, up the page; through a turn it
+    // turns as the arrow does
+    const use = { href: "#ic-" + role + (uid || ""), x: (-size / 2).toFixed(2), y: (-size / 2).toFixed(2),
+                  width: size.toFixed(2), height: size.toFixed(2) };
+    if (ang != null) use.transform = `rotate(${((ang + Math.PI / 2) * 180 / Math.PI).toFixed(1)})`;
+    el("use", use, b);
+    return b;
   }
 
   /* ------------------------------------------------------------ interactive diagram */
@@ -330,7 +347,7 @@
       let last = performance.now();
       const tick = (now) => {
         const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;   // a frame's clock may start before the press
-        this.t += dt * this.speed;
+        this.t += dt * this.speed * RATE;
         const end = this.stopAt != null ? this.stopAt : this.comp.total;
         if (this.t >= end) {
           const whole = this.stopAt == null;                // Play itself, not one step's movement

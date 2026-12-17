@@ -113,7 +113,7 @@ a { color: #000; text-decoration: none; }
 .plan-svg .plan-base [stroke="#000000"] { stroke: #8a8a8a; }
 .plan-svg .plan-base [fill="#000000"] { fill: #8a8a8a; }
 .plan-svg .plan-labels text { fill: #333; }
-.plan-svg .actor .halo { fill: #fff; stroke: currentColor; stroke-width: .9; }
+.plan-svg .actor .halo { fill: none; stroke: currentColor; stroke-width: .9; }   /* the ring alone, clear inside, as in the app */
 .plan-svg .actor .facing { fill: currentColor; }
 .plan-svg .actor.ghost { opacity: .35; }
 .plan-svg .move { fill: none; stroke-width: 1.5; stroke-dasharray: 4 2.2; stroke-linecap: round; stroke-linejoin: round; }

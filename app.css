@@ -40,12 +40,14 @@
   --sans: "Quattrocento Sans", "Helvetica Neue", Arial, sans-serif;
   --radius: 4px;
   --gutter: 16px;
-  /* the home page's cards, filled so that they read as what to tap, with reversed text (December 16, 2026, at the Rector's
-     word): Canterbury's oxblood; the role buttons inside "My role" stay on Warm White so that each role keeps its colour */
-  --entry-bg: #6B2737;                                  /* Warm White on it 10.2 to 1 */
-  --entry-bg-hover: color-mix(in srgb, #6B2737 80%, #1F1C19);
+  /* the home page's cards (December 16, 2026, at the Rector's word): each on a photograph of Trinity under a solid overlay
+     of Rich Charcoal at 70 percent, with Warm White text, which reads 4.91 to 1 even over a white patch of the photograph
+     (Web Design Spec v4.4, sections 7 and 15); so the card's text is Warm White whole, not the 70 percent of a caption. The
+     role buttons inside "My role" stay on Warm White so that each role keeps its colour. Under the photograph, charcoal. */
+  --entry-bg: #2E2E2E;
+  --entry-bg-hover: #1F1C19;
   --entry-ink: #FAF9F6;
-  --entry-ink-soft: rgba(250, 249, 246, 0.7);           /* 5.8 to 1 */
+  --entry-ink-soft: #FAF9F6;
   --warm-white: #FAF9F6;
   --btn-hover: #1F1C19;                                 /* Near Black: the charcoal button under the pointer */
   color-scheme: light;
@@ -61,7 +63,7 @@
     --mark: #6f642e; --act: color-mix(in srgb, #B84235 55%, #FAF9F6); --ok: color-mix(in srgb, #5A6E49 50%, #FAF9F6);
     --plan-ink: rgba(250, 249, 246, 0.7); --plan-paper: color-mix(in srgb, #3C3630 25%, #1F1C19); --plan-label: rgba(250, 249, 246, 0.8); --gray-actor: #77716b;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); --shadow-hover: 0 4px 14px rgba(0,0,0,.45);
-    --entry-bg-hover: color-mix(in srgb, #6B2737 80%, #000000); --btn-hover: #F5F1E8;
+    --btn-hover: #F5F1E8;
     color-scheme: dark;
   }
 }
@@ -73,7 +75,7 @@
   --mark: #6f642e; --act: color-mix(in srgb, #B84235 55%, #FAF9F6); --ok: color-mix(in srgb, #5A6E49 50%, #FAF9F6);
   --plan-ink: rgba(250, 249, 246, 0.7); --plan-paper: color-mix(in srgb, #3C3630 25%, #1F1C19); --plan-label: rgba(250, 249, 246, 0.8); --gray-actor: #77716b;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); --shadow-hover: 0 4px 14px rgba(0,0,0,.45);
-  --entry-bg-hover: color-mix(in srgb, #6B2737 80%, #000000); --btn-hover: #F5F1E8;
+  --btn-hover: #F5F1E8;
   color-scheme: dark;
 }
 
@@ -142,7 +144,16 @@ body.has-newer .showdg { bottom: calc(74px + env(safe-area-inset-bottom)); }
 @media (max-width: 900px) { .entry-grid, .entry-grid:has(> .entry:nth-child(4)) { grid-template-columns: 1fr; } }
 .entry { display: block; text-decoration: none; background: var(--entry-bg); color: var(--entry-ink); border: 1px solid transparent; border-radius: var(--radius);
   padding: 18px 18px 16px; box-shadow: var(--shadow); }
-a.entry:hover { background: var(--entry-bg-hover); }
+a.entry:hover { background-color: var(--entry-bg-hover); }
+/* the photograph, and over it the overlay: a solid layer, no gradient and no text shadow (spec section 7) */
+.entry { position: relative; isolation: isolate; overflow: hidden; }
+.entry::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--photo, none) var(--photo-at, center) / cover no-repeat; }
+.entry::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(46, 46, 46, 0.7); }   /* the spec's --overlay */
+a.entry:hover::after { background: rgba(46, 46, 46, 0.8); }                                                 /* darker under the pointer */
+.photo-system { --photo: url("img/trinity-oshkosh-altar-cruets.jpg"); --photo-at: 50% 55%; }               /* the cruets and the box on the altar */
+.photo-liturgy { --photo: url("img/trinity-oshkosh-celebrant-deacon-altar.jpg"); --photo-at: 40% 40%; }    /* the celebrant and deacon at the altar */
+.photo-role { --photo: url("img/trinity-oshkosh-altar-cross-candle.jpg"); --photo-at: 40% 50%; }           /* the cross and a candle */
+.photo-quiz { --photo: url("img/trinity-oshkosh-gospel-book.jpg"); --photo-at: 45% 40%; }                  /* the Gospel according to John */
 .entry h2 { font-size: 24px; margin-bottom: 6px; color: var(--entry-ink); }
 .entry p { color: var(--entry-ink-soft); font-size: 16px; }
 .entry .go { font-size: 14px; font-weight: 700; color: var(--entry-ink); }
@@ -222,7 +233,7 @@ a.entry:hover { background: var(--entry-bg-hover); }
 .plan-labels text { fill: var(--plan-label); }
 .plan-labels [fill="#ffffff"] { fill: var(--plan-paper); }
 .actor { color: var(--gray-actor); }
-.actor .halo { fill: var(--plan-paper); stroke: currentColor; stroke-width: .7; opacity: .95; }
+.actor .halo { fill: none; stroke: currentColor; stroke-width: .7; opacity: .95; }   /* the ring alone, clear inside, so that a figure standing close over another hides only its ring, not its icon (the Rector, December 16, 2026) */
 .actor.sel .halo { stroke-width: 1.1; }
 .actor .facing { fill: currentColor; }
 .actor.ghost { opacity: .32; }

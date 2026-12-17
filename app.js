@@ -44,7 +44,7 @@
       myRole: one("myRole", PICK_ROLES, ""),
       prayer: one("prayer", PRAYERS, ""),                // "" is All: every prayer, as the hard copy has them
       textView: one("textView", ["cues", "text"], "cues"),   // the Cues / Text switch, Sursum Corda to the fraction (held item 30)
-      speed: one("speed", [0.5, 1, 1.5, 2], 1),           // the diagram's playback speed (the Rector, December 16, 2026)
+      speed: one("speed", [0.5, 1, 1.5, 2, 3, 4], 1),     // the diagram's playback speed (the Rector, December 16, 2026); 1x is the earlier 0.5x
       // Play runs through the whole liturgy unless the reader chooses section by section (the Rector, December 16, 2026: the
       // liturgy "stopping at the end of the entrance"); a new name, so that the earlier default saved in a browser is not read
       play: one("play", ["whole", "section"], "whole"),
@@ -65,8 +65,10 @@
   }).join("\n");
   const st = document.createElement("style");
   st.textContent = roleRules("", false) +                // the lightened colours of the dark theme are kept to the screen: a printed card takes the full ones
-    "\n@media screen and (prefers-color-scheme: dark){\n" + roleRules('html:not([data-theme="light"]) ', true) + "\n}\n" +
-    "@media screen{\n" + roleRules('html[data-theme="dark"] ', true) + "\n}";
+    "\n@media screen and (prefers-color-scheme: dark){\n" + roleRules('html:not([data-theme="light"]) ', true) +
+    // the role buttons on the home page's cards stay on Warm White in both themes, so their icons keep the full colours
+    roleRules('html:not([data-theme="light"]) .entry .role-btn ', false) + "\n}\n" +
+    "@media screen{\n" + roleRules('html[data-theme="dark"] ', true) + roleRules('html[data-theme="dark"] .entry .role-btn ', false) + "\n}";
   document.head.appendChild(st);
   const icon = (code, cls) => `<svg class="ic ic-${code} ${cls || ""}" aria-hidden="true"><use href="#sym-${code}"></use></svg>`;
 
@@ -358,17 +360,17 @@
       </section>
       ${banner()}
       <div class="entry-grid">
-        <a class="entry" href="#/system"><h2>The whole system</h2>
+        <a class="entry photo-system" href="#/system"><h2>The whole system</h2>
           <p>How Trinity serves: the Rector's introduction, purpose and sources, bows and postures, carrying and hand-offs, the thurible, the bells, vesting, the calendar, and getting ready before the service.</p>
           <span class="go">Read the system</span></a>
-        <a class="entry" href="#/liturgy"><h2>The whole liturgy</h2>
+        <a class="entry photo-liturgy" href="#/liturgy"><h2>The whole liturgy</h2>
           <p>Every role, step by step, side by side, with a diagram that moves as you read. Choose with or without incense, and which roles to show.</p>
           <span class="go">Walk through the liturgy</span></a>
-        <div class="entry"><h2>My role</h2>
+        <div class="entry photo-role"><h2>My role</h2>
           <p>Your part alone, with the cues the customary gives and what the others are doing.</p>
           <div class="role-picker">${rolePicker()}</div>
         </div>
-        ${D.meta.quiz ? `<a class="entry" href="#/quiz"><h2>Quiz yourself</h2>
+        ${D.meta.quiz ? `<a class="entry photo-quiz" href="#/quiz"><h2>Quiz yourself</h2>
           <p>Questions drawn at random from the whole customary, the liturgy, or your own role, from 10 to 100 at a time, with the answer and where it stands after each one.</p>
           <span class="go">Start a quiz</span></a>` : ""}
       </div>
