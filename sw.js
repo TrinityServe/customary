@@ -1,11 +1,11 @@
 /* Offline copy: keeps the app working in the sacristy once it has loaded once. */
-const CACHE = "customary-v38-2026-12-16k";
-const FILES = ["./", "index.html", "app.css?v=20261216ae", "app.js?v=20261216ae", "engine.js?v=20261216ae", "textview.js?v=20261216ae", "scenes.js?v=20261216ae", "data.js?v=20261216ae", "favicon-32.png", "favicon-192.png", "icon-192.png", "icon-512.png", "manifest.webmanifest",
+const CACHE = "customary-v38-2026-12-16l";
+const FILES = ["./", "index.html", "app.css?v=20261216af", "app.js?v=20261216af", "engine.js?v=20261216af", "textview.js?v=20261216af", "scenes.js?v=20261216af", "data.js?v=20261216af", "favicon-32.png", "favicon-192.png", "icon-192.png", "icon-512.png", "manifest.webmanifest",
   "fonts/Quattrocento-Regular.ttf", "fonts/Quattrocento-Bold.ttf", "fonts/QuattrocentoSans-Regular.ttf", "fonts/QuattrocentoSans-Bold.ttf",
   "fonts/QuattrocentoSans-Italic.ttf", "fonts/QuattrocentoSans-BoldItalic.ttf", "fonts/Cardo-Regular.ttf", "apple-touch-icon.png", "fonts/OFL.txt",
   "img/trinity-oshkosh-altar-cruets.jpg", "img/trinity-oshkosh-celebrant-deacon-altar.jpg", "img/trinity-oshkosh-altar-cross-candle.jpg",
   "img/trinity-oshkosh-gospel-book.jpg",   // the home cards' photographs (December 16, 2026)
-  "quiz.js?v=20261216ae", "quiz-view.js?v=20261216ae"];   // the quiz (v39): fetched when opened, kept for the offline copy
+  "quiz.js?v=20261216af", "quiz-view.js?v=20261216af"];   // the quiz (v39): fetched when opened, kept for the offline copy
 const HARDCOPY = "customary-hard-copy.pdf";   // not in FILES: fetched when a reader first opens it, then kept (ruling 145)
 /* In the public build the app links the hard copy to the PDF attached to the version's GitHub Release (ruling 427.2). That is
    another site's file, which this worker leaves alone (see the fetch handler below), so it is not kept offline there. */

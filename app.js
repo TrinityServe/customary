@@ -1069,6 +1069,9 @@
   }
   function viewRole(code, target) {
     if (!R[code]) return viewRolePick();
+    // the thurifer serves only on days with incense, so the thurifer's page opens with incense (the Rector, December 17, 2026:
+    // "if you click thurifer, it should automatically go to the walk through with incense"); Without, pressed there, still holds
+    if (code === "T" && !prefs.incense) { prefs.incense = true; savePrefs(); }
     const role = R[code];
     document.title = `${role.name} | Trinity Customary`;
     const named = (ps) => ps.some((p) => p.moments.some((m) => m.steps.some((s) => s.entries.some((e) => e.roles.includes(code)))));
@@ -1191,6 +1194,7 @@
   let chipPicked = false;                               // a card's chip was pressed: focus goes to that chip on the page it opens
   function viewCards(code) {
     if (!R[code]) code = "C";
+    if (code === "T" && !prefs.incense) { prefs.incense = true; savePrefs(); }   // the thurifer's card, likewise, with incense
     document.title = "Role Cards | Trinity Customary";
     const render = () => {
       const roles = PICK_ROLES.filter((c) => c !== "T" || prefs.incense);    // the LEM has a card from v29 (Sections 3 and 5)
