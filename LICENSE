@@ -26,6 +26,8 @@ are in these files:
   icon-192.png              the app's icon once it is installed
   icon-512.png              the same, larger
   apple-touch-icon.png      the app's icon on a phone's Home Screen
+  img/                      the photographs of Trinity on the home page, and the
+                            card shown when a link to the app is shared
   customary-hard-copy.pdf   the hard copy (in the public repository it is
                             attached to each version's release, not kept with
                             these files)
