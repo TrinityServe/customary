@@ -1,11 +1,11 @@
 /* Offline copy: keeps the app working in the sacristy once it has loaded once. */
-const CACHE = "customary-v38-2026-12-16f";
-const FILES = ["./", "index.html", "app.css?v=20261216y", "app.js?v=20261216y", "engine.js?v=20261216y", "textview.js?v=20261216y", "scenes.js?v=20261216y", "data.js?v=20261216y", "icon.svg", "manifest.webmanifest",
+const CACHE = "customary-v38-2026-12-16g";
+const FILES = ["./", "index.html", "app.css?v=20261216aa", "app.js?v=20261216aa", "engine.js?v=20261216aa", "textview.js?v=20261216aa", "scenes.js?v=20261216aa", "data.js?v=20261216aa", "icon.svg", "manifest.webmanifest",
   "fonts/Quattrocento-Regular.ttf", "fonts/Quattrocento-Bold.ttf", "fonts/QuattrocentoSans-Regular.ttf", "fonts/QuattrocentoSans-Bold.ttf",
   "fonts/QuattrocentoSans-Italic.ttf", "fonts/QuattrocentoSans-BoldItalic.ttf", "fonts/Cardo-Regular.ttf", "apple-touch-icon.png", "fonts/OFL.txt",
   "img/trinity-oshkosh-altar-cruets.jpg", "img/trinity-oshkosh-celebrant-deacon-altar.jpg", "img/trinity-oshkosh-altar-cross-candle.jpg",
   "img/trinity-oshkosh-gospel-book.jpg",   // the home cards' photographs (December 16, 2026)
-  "quiz.js?v=20261216y", "quiz-view.js?v=20261216y"];   // the quiz (v39): fetched when opened, kept for the offline copy
+  "quiz.js?v=20261216aa", "quiz-view.js?v=20261216aa"];   // the quiz (v39): fetched when opened, kept for the offline copy
 const HARDCOPY = "customary-hard-copy.pdf";   // not in FILES: fetched when a reader first opens it, then kept (ruling 145)
 /* In the public build the app links the hard copy to the PDF attached to the version's GitHub Release (ruling 427.2). That is
    another site's file, which this worker leaves alone (see the fetch handler below), so it is not kept offline there. */

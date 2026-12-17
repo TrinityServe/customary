@@ -369,7 +369,14 @@ details.everyone { margin: 8px 0 14px; border: 1px solid var(--rule); border-rad
 details.everyone > summary { cursor: pointer; font-weight: 700; color: var(--ink-soft); }
 /* the credits page (ruling 427.3) */
 .credits h1 { font-size: 40px; margin: 22px 0 6px; }
-.credits pre.licence { white-space: pre-wrap; font-size: 14px; line-height: 1.45; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 4px; padding: 12px; overflow-x: auto; }
+.credits .licence { font-size: 14px; line-height: 1.6; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 16px 8px; }   /* the license as reflowing paragraphs (December 16, 2026) */
+.credits .licence h3 { font-size: 16px; font-family: var(--sans); margin: 18px 0 6px; }
+.credits .licence p { margin: 8px 0; }
+.credits .licence table.files { border-collapse: collapse; margin: 6px 0 10px; }
+.credits .licence table.files th, .credits .licence table.files td { border: 0; border-bottom: 1px solid var(--rule); background: none; }   /* horizontal rules only (spec section 12) */
+.credits .licence table.files th { text-align: left; font-weight: 700; padding: 4px 14px 4px 0; vertical-align: top; white-space: nowrap; }
+.credits .licence table.files td { padding: 4px 0; }
+@media (max-width: 640px) { .credits .licence table.files th { white-space: normal; } }
 
 /* a step that belongs to some Eucharistic Prayers only */
 .steptag { font-size: 14px; font-weight: 700; color: var(--ink-soft); margin: 0 0 3px; }

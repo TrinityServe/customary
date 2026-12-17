@@ -1,4 +1,4 @@
-/* Customary app: home, the whole system, the whole liturgy, my role, role cards, and search.
+/* Customary app: home, the introduction and principles (the route #/system), the whole liturgy, my role, role cards, and search.
    Plain JavaScript, no build step at runtime. Data comes from data.js (built by build/build.py). */
 (function () {
   "use strict";
@@ -360,32 +360,32 @@
       </section>
       ${banner()}
       <div class="entry-grid">
-        <a class="entry photo-system" href="#/system"><h2>The whole system</h2>
-          <p>How Trinity serves: the Rector's introduction, purpose and sources, bows and postures, carrying and hand-offs, the thurible, the bells, vesting, the calendar, and getting ready before the service.</p>
-          <span class="go">Read the system</span></a>
-        <a class="entry photo-liturgy" href="#/liturgy"><h2>The whole liturgy</h2>
-          <p>Every role, step by step, side by side, with a diagram that moves as you read. Choose with or without incense, and which roles to show.</p>
-          <span class="go">Walk through the liturgy</span></a>
-        <div class="entry photo-role"><h2>My role</h2>
-          <p>Your part alone, with the cues the customary gives and what the others are doing.</p>
+        <a class="entry photo-system" href="#/system"><h2>Learn how Trinity serves</h2>
+          <p>Start with the Rector's introduction, then the principles behind every role: when to bow, stand, and kneel; how to carry things and hand them on; the thurible and the bells; vesting; the church year; and getting ready before the service.</p>
+          <span class="go">Read the introduction and principles</span></a>
+        <a class="entry photo-liturgy" href="#/liturgy"><h2>Walk through the liturgy</h2>
+          <p>See what every role does at each step, side by side, on a plan of the church that moves as you read. You can choose a service with or without incense and show only the roles you want.</p>
+          <span class="go">Open the walk-through</span></a>
+        <div class="entry photo-role"><h2>Learn your part</h2>
+          <p>Choose your role to see only your own steps, each with the cue that tells you when to act and what everyone else is doing at that moment.</p>
           <div class="role-picker">${rolePicker()}</div>
         </div>
         ${D.meta.quiz ? `<a class="entry photo-quiz" href="#/quiz"><h2>Quiz yourself</h2>
-          <p>Questions drawn at random from the whole customary, the liturgy, or your own role, from 10 to 100 at a time, with the answer and where it stands after each one.</p>
+          <p>Answer 10 to 100 questions drawn at random from the whole customary, the liturgy, or your own role. After each one you see the right answer and where the customary gives it.</p>
           <span class="go">Start a quiz</span></a>` : ""}
       </div>
       <div class="howto">
-        <div><b>Read at your depth</b>Start with the system to learn why, the liturgy to see everyone at once, or your role to learn your part.</div>
-        <div><b>Tap a step</b>The diagram shows that step's movement. Play runs a whole part; the arrows step through it.</div>
-        <div><b>Take it with you</b>Print a role card, or use the hard copy in the sacristy binder.</div>
+        <div><b>Where to begin</b>If you are new to serving, read the principles first to learn why we serve as we do. Open the walk-through to see everyone at once, or choose your role to learn your own part.</div>
+        <div><b>Tap a step</b>The plan shows who moves where at that step. Press Play to run through the whole liturgy, or use the arrows to go one step at a time.</div>
+        <div><b>Take the customary with you</b>Print your role card, or use the hard copy in the sacristy binder.</div>
       </div>
       <div class="more-links">
-        <a href="#/cards">Role cards to print</a>
+        <a href="#/cards">Print role cards</a>
         <a href="#/search">Search the customary</a>
-        <span><a href="${esc(HC)}">Hard copy (PDF)</a> <small><span class="hc-size"></span>${HC_OUT ? "Needs a connection; the file is saved to the device." : `Needs a connection the first time. <a href="${esc(HC)}" download>Download</a>`}</small></span>
-        <a href="#/credits">Credits and licence</a>
+        <span><a href="${esc(HC)}">Hard copy (PDF)</a> <small><span class="hc-size"></span>${HC_OUT ? "You need a connection to open it; once downloaded, it stays on your device." : `You need a connection the first time; after that it opens offline. <a href="${esc(HC)}" download>Download it</a>`}</small></span>
+        <a href="#/credits">Credits and license</a>
       </div>
-      ${installed() ? "" : `<p class="hint">On a phone or tablet, add the customary to the Home Screen (in the browser's Share or menu button) so that it stays on the device for use offline.</p>`}
+      ${installed() ? "" : `<p class="hint">On a phone or tablet, add the customary to your Home Screen (from the browser's Share or menu button) so you can use it without a connection.</p>`}
     </div>`;
     hardCopySize(main.querySelector(".hc-size"));
   }
@@ -411,7 +411,7 @@
   /* ------------------------------------------------------------ credits and licence (ruling 427.3) */
   function viewCredits() {
     document.title = "Credits | Trinity Customary";
-    main.innerHTML = `<div class="wrap narrow"><article class="reading credits"><h1>Credits and licence</h1>${banner()}${D.meta.credits || ""}</article></div>`;
+    main.innerHTML = `<div class="wrap narrow"><article class="reading credits"><h1>Credits and License</h1>${banner()}${D.meta.credits || ""}</article></div>`;
   }
 
   /* ------------------------------------------------------------ reading sections */
@@ -446,11 +446,11 @@
   }
 
   function viewSystem(anchor) {
-    document.title = "The Whole System | Trinity Customary";
+    document.title = "Introduction and Principles | Trinity Customary";
     const secs = D.reading.filter((r) => r.kind === "system");
     // the contents fold away on a phone, where they stood a whole screen tall above the text (v35, finding R5-22)
     const wide = () => document.documentElement.clientWidth > 900;
-    main.innerHTML = `<div class="toolbar"><div class="wrap toolbar-inner"><h1 class="view-h">The whole system</h1><span class="tool-label">Introduction, Front Matter, and Section 0 of ${esc(VERSION)}</span>${notesToggle()}</div></div>
+    main.innerHTML = `<div class="toolbar"><div class="wrap toolbar-inner"><h1 class="view-h">Introduction and principles</h1><span class="tool-label">Introduction, Front Matter, and Section 0 of ${esc(VERSION)}</span>${notesToggle()}</div></div>
       <div class="wrap">${banner()}<div class="reading-layout">
         <details class="tocbox"${wide() ? " open" : ""}><summary>Contents</summary><nav class="toc" aria-label="Contents">${tocHTML(secs, "#/system")}</nav></details>
         <article class="reading">${secs.map(readingHTML).join("")}</article>

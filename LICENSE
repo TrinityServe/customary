@@ -1,32 +1,42 @@
 Customary for the Holy Eucharist, Rite II
 Trinity Episcopal Church, Oshkosh, Wisconsin
 
-This site holds the parish's customary and the app that shows it. The text and the drawings are the parish's, with all
-rights reserved; the app's code is under the MIT License; and some works of others are used, as set out below.
+This site holds the parish's customary and the app that shows it. The text and
+the drawings are the parish's, with all rights reserved; the app's code is under
+the MIT License; and some works of others are used, as set out below.
 
 
-1. THE TEXT AND THE DRAWINGS: ALL RIGHTS RESERVED
+1. The Text and the Drawings: All Rights Reserved
 
-Copyright (c) 2026 Trinity Episcopal Church, Oshkosh, Wisconsin. All rights reserved.
+Copyright (c) 2026 Trinity Episcopal Church, Oshkosh, Wisconsin. All rights
+reserved.
 
-The text of the customary and its drawings are not under the MIT License. They are in these files:
+The text of the customary and its drawings are not under the MIT License. They
+are in these files:
 
-  data.js                   the customary's text, the floor plan, and the role icons
-  linear.js                 the customary's text, as the hard copy's flow layout reads it
+  data.js                   the customary's text, the floor plan, and the role
+                            icons
+  linear.js                 the customary's text, as the hard copy's flow layout
+                            reads it
   toc-pages.js              the hard copy's contents page numbers
-  scenes.js                 the drawings: where each minister stands and moves at each step, with the captions
-  icon.svg, apple-touch-icon.png    the app's icon
-  customary-hard-copy.pdf   the hard copy (in the public repository it is attached to each version's release,
-                            not kept with these files)
+  scenes.js                 the drawings: where each minister stands and moves
+                            at each step, with the captions
+  icon.svg                  the app's icon
+  apple-touch-icon.png      the app's icon, for a phone's Home Screen
+  customary-hard-copy.pdf   the hard copy (in the public repository it is
+                            attached to each version's release, not kept with
+                            these files)
 
-The floor plan and the role icons come from the parish's own drawing of the church.
+The floor plan and the role icons come from the parish's own drawing of the
+church.
 
 
-2. THE APP'S CODE: THE MIT LICENSE
+2. The App's Code: The MIT License
 
 These files are the app's code:
 
-  index.html, print.html, app.js, engine.js, textview.js, print.js, sw.js, app.css, print.css, manifest.webmanifest
+  index.html, print.html, app.js, engine.js, textview.js, print.js, sw.js,
+  app.css, print.css, manifest.webmanifest
 
 MIT License
 
@@ -51,15 +61,19 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-3. THE WORKS OF OTHERS
+3. The Works of Others
 
-The Book of Common Prayer (1979): its texts, quoted in data.js, are in the public domain.
+The Book of Common Prayer (1979): its texts, quoted in data.js, are in the
+public domain.
 
-Enriching Our Worship 1 © 1998 The Church Pension Fund. The parish's own copy of the app prints its Eucharistic
-Prayer 1 in the Text view, for the congregation's own use, as the book allows; the public copy leaves its words out and
-gives it by its cue phrases only.
+Enriching Our Worship 1 © 1998 The Church Pension Fund. The parish's own copy of
+the app prints its Eucharistic Prayer 1 in the Text view, for the congregation's
+own use, as the book allows; the public copy leaves its words out and gives it
+by its cue phrases only.
 
-The fonts in fonts/ (Quattrocento, Quattrocento Sans, and Cardo) are used under the SIL Open Font License,
-Version 1.1, whose full text, with each font's copyright, is in fonts/OFL.txt.
+The fonts in fonts/ (Quattrocento, Quattrocento Sans, and Cardo) are used under
+the SIL Open Font License, Version 1.1, whose full text, with each font's
+copyright, is in fonts/OFL.txt.
 
-The books the customary quotes, and the other credits, are named on the app's Credits page.
+The books the customary quotes, and the other credits, are named on the app's
+Credits page.
