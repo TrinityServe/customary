@@ -211,6 +211,8 @@
         `<button type="button" data-act="play">${PLAY}</button>` +
         `<button type="button" data-act="next" aria-label="Next step">&#9654;&#xFE0E;&#9654;&#xFE0E;</button>` +
         `<label class="spd"><span class="spd-lbl">Speed</span> <select data-act="speed">${SPEEDS.map((v) => `<option value="${v}">${v}\u00d7</option>`).join("")}</select></label>` +
+        // how far Play runs (the Rector, December 16, 2026): to the end of the section, or on through every section shown
+        `<label class="spd thru"><span class="spd-lbl">Play</span> <select data-act="through" aria-label="Play: section by section, or the whole liturgy"><option value="0">section by section</option><option value="1">whole liturgy</option></select></label>` +
         `<label class="chk"><input type="checkbox" data-act="labels"> Place names</label>`;
       host.appendChild(this.controls);
       this.controls.addEventListener("click", (e) => {
@@ -219,7 +221,12 @@
         this.caption.setAttribute("aria-live", "polite");
         // Play begins the step shown at its start when that step was shown done and has not been played since (the
         // Rector, December 16, 2026: it began at step 2, the first step being shown done); at the end it begins again
-        if (act === "play") this.playing ? this.pause() : this.play(this.t >= this.comp.total - 0.05 ? 0 : this.fromStart);
+        // With the whole liturgy chosen, Play at the end of a part goes on to the next part; at the end of the last it begins again
+        if (act === "play") {
+          if (this.playing) this.pause();
+          else if (this.comp && this.t < this.comp.total - 0.05) this.play(this.fromStart);
+          else if (this.comp && !(this.through && this.onEnd && this.onEnd())) this.play(0);
+        }
         if (act === "prev") this.stepBy(-1);
         if (act === "next") this.stepBy(1);
       });
@@ -231,6 +238,12 @@
       const spd = this.controls.querySelector("[data-act=speed]");
       spd.value = String(this.speed);
       spd.addEventListener("change", () => { this.speed = Number(spd.value) || 1; if (opts.onSpeed) opts.onSpeed(this.speed); });
+      this.through = !!opts.through;
+      const thr = this.controls.querySelector("[data-act=through]");
+      thr.value = this.through ? "1" : "0";
+      thr.addEventListener("change", () => { this.through = thr.value === "1"; if (opts.onThrough) opts.onThrough(this.through); });
+      this.onEnd = null;                                  // the page's: Play has reached the end of the part (whole liturgy)
+      this.onEdge = null;                                 // the page's: an arrow pressed at the first or last step of the part
       this.fromStart = null;                              // the start of a step shown done and not yet played
       this.selected = new Set(opts.roles || []);
       this.playing = false; this.t = 0; this.raf = null; this.stopAt = null;
@@ -255,6 +268,9 @@
       const resting = this.rest != null;                  // on a step with no movement, between two beats
       const i = resting && this.t === 0 ? -1 : this.beatIndexAt(this.t);
       let j;
+      // with the whole liturgy chosen, the arrows go on into the next section, or back into the one before
+      const moving = this.playing && i >= 0 && this.t - bs[i].t0 > 0.4;
+      if (this.through && this.onEdge && ((dir > 0 && i >= bs.length - 1 && (this.playing || this.t > bs[i].t0 + 0.05)) || (dir < 0 && !moving && (i < 0 || (i === 0 && !resting)))) && this.onEdge(dir)) return;
       if (dir > 0) j = Math.min(bs.length - 1, i + 1);
       // Previous goes back a step. Only a press made while a step is still moving starts that step again.
       else j = (resting || (this.playing && i >= 0 && this.t - bs[i].t0 > 0.4)) ? Math.max(0, i) : Math.max(0, i - 1);
@@ -309,7 +325,12 @@
         const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;   // a frame's clock may start before the press
         this.t += dt * this.speed;
         const end = this.stopAt != null ? this.stopAt : this.comp.total;
-        if (this.t >= end) { this.t = end - 0.001; this.render(this.t); this.pause(); return; }
+        if (this.t >= end) {
+          const whole = this.stopAt == null;                // Play itself, not one step's movement
+          this.t = end - 0.001; this.render(this.t); this.pause();
+          if (whole && this.through && this.onEnd) this.onEnd();
+          return;
+        }
         this.render(this.t);
         this.raf = requestAnimationFrame(tick);
       };

@@ -45,6 +45,7 @@
       prayer: one("prayer", PRAYERS, ""),                // "" is All: every prayer, as the hard copy has them
       textView: one("textView", ["cues", "text"], "cues"),   // the Cues / Text switch, Sursum Corda to the fraction (held item 30)
       speed: one("speed", [0.5, 1, 1.5, 2], 1),           // the diagram's playback speed (the Rector, December 16, 2026)
+      through: flag("through", false),                    // Play runs section by section (false) or through the whole liturgy
     };
   }
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* private window */ } }
@@ -88,6 +89,12 @@
   const roleList = (codes) => codes.map((c) => (c === "All" ? "Everyone" : R[c].name)).join(", ");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const variantLabel = (p) => (p.variant === "incense" ? "with incense" : p.variant === "plain" ? "without incense" : "both scenarios");
+  /* Without incense the thurifer drops out wherever a role is marked (the Rector, December 16, 2026): from the role
+     chips, the diagram's key, the columns, and the role tags of the steps and cues; the thurifer's own lines and cues
+     go, as the diagram already leaves the thurifer out. The words of the customary are not changed ("T, if present"). */
+  const live = (rs) => (prefs.incense ? rs : rs.filter((r) => r !== "T"));
+  const thurOnly = (x) => !prefs.incense && Array.isArray(x.roles) && x.roles.length > 0 && x.roles.every((r) => r === "T");
+  const activeRoles = () => live(prefs.roles);
 
   /* ------------------------------------------------------------ the Prayer control and the role cues (December 16, 2026)
      A line tagged for some Eucharistic Prayers ("prayer": ["A"]) is a variant of the untagged line it follows ("alt"):
@@ -101,6 +108,7 @@
   function forPrayer(items) {
     const p = prefs.prayer;
     return items.map((x, i) => ({ x, i })).filter(({ x, i }) => {
+      if (thurOnly(x)) return false;                     // without incense, the thurifer's own lines and cues
       if (x.prayer) return !!p && x.prayer.includes(p);
       return !p || !items.some((v) => v.alt === i && v.prayer && v.prayer.includes(p));
     });
@@ -123,19 +131,19 @@
     const at = new Map(shown.map((s) => [s.i, s]));
     for (const { x: c } of forPrayer(st.cues)) {
       if (keep && !keep(c)) continue;
-      const all = c.roles.includes("All");
-      const mine = all ? ["All"] : lane ? c.roles.filter((r) => lane.includes(r)) : c.roles;
+      const all = c.roles.includes("All"), cr = live(c.roles);
+      const mine = all ? ["All"] : lane ? cr.filter((r) => lane.includes(r)) : cr;
       if (!mine.length) continue;
       let a = c.at;
       if (!at.has(a)) { const v = shown.find((s) => s.x.alt === a); if (v) a = v.i; }
       const anchor = st.entries[c.at];
       let t = -1;
       if (at.has(a)) t = a;
-      else if (all || anchor.roles.includes("All") || anchor.roles.some((r) => c.roles.includes(r))) {
+      else if (all || anchor.roles.includes("All") || anchor.roles.some((r) => cr.includes(r))) {
         const next = shown.find((s) => s.i > c.at && s.x.roles.some((r) => mine.includes(r))) || shown.find((s) => s.i > c.at && s.x.roles.includes("All"));
         if (next) t = next.i;
       }
-      const er = t >= 0 ? st.entries[t].roles : [];
+      const er = t >= 0 ? live(st.entries[t].roles) : [];
       // no label on a page of one role, or where the cue's roles are the entry's
       const same = all || (lane && lane.length === 1) ||
         (!er.includes("All") && mine.length === er.filter((r) => !lane || lane.includes(r)).length && mine.every((r) => er.includes(r)));
@@ -182,7 +190,7 @@
     // the cues of the step where the words begin (4.A, step 8: C's cue to begin the Sursum Corda) stand above the words,
     // for the roles shown, as the steps before the span keep their step form above (v35, finding R2-F3)
     const st0 = part.moments.flatMap((m) => m.steps).find((s) => s.key === (TV.span[part.id] || [])[0]);
-    const cues = st0 ? forPrayer(st0.cues).map(({ x: c }) => ({ c, rs: c.roles.includes("All") ? ["All"] : c.roles.filter((r) => !lane || lane.includes(r)) }))
+    const cues = st0 ? forPrayer(st0.cues).map(({ x: c }) => ({ c, rs: c.roles.includes("All") ? ["All"] : live(c.roles).filter((r) => !lane || lane.includes(r)) }))
       .filter((q) => q.rs.length).map((q) => cueHTML({ c: q.c, label: lane && lane.length === 1 ? "" : roleList(q.rs) }, "rolecue tv-cue")).join("") : "";
     return `<section class="moment textmoment" id="text-${part.id.replace(".", "")}"><h${h}>${esc(title)}</h${h}>${viewSwitch(part.id)}
       <article class="step textblock" data-part="${esc(part.id)}" data-key="${esc(TV.places[part.id])}" aria-label="${esc(title)}">
@@ -478,12 +486,13 @@
       { key: "C", codes: ["C"], label: "Celebrant", icons: ["C"] },
       { key: "D", codes: ["D"], label: "Deacon", icons: ["D"] },
       { key: "S", codes: ["S"], label: "Subdeacon", icons: ["S"] },
-      { key: "SV", codes: SERVERS, label: "Servers", icons: ["T", "Cr", "Tb"] },
+      { key: "SV", codes: live(SERVERS), label: "Servers", icons: live(["T", "Cr", "Tb"]) },
     ];
   }
   /* the entries a step shows for the roles chosen (sel) and the prayer chosen, each with its index in the step */
   const shownEntries = (st, sel) => forPrayer(st.entries).filter(({ x: e }) => !sel.length || e.roles.includes("All") || e.roles.some((r) => sel.includes(r)));
   function whoTag(roles) {
+    roles = live(roles);
     return `<span class="who">${roles.map((r) => (r === "All" ? "" : icon(r))).join("")}${esc(roles.length > 2 && roles.every((r) => SERVERS.includes(r)) ? roleList(roles) : roleList(roles))}</span>`;
   }
   function notesHTML(st) {
@@ -598,7 +607,7 @@
   }
 
   function toolbarHTML(opts) {
-    const sel = prefs.roles;
+    const sel = activeRoles();
     return `<div class="toolbar"><div class="wrap toolbar-inner">
       <span class="tool-label">Incense</span>
       <div class="seg" data-ctl="incense" role="group" aria-label="Incense">
@@ -607,7 +616,7 @@
         ${PRAYERS.map((x) => `<button type="button" data-v="${x}" aria-label="${esc(prayerName(x))}" aria-pressed="${prefs.prayer === x}">${x}</button>`).join("")}<button type="button" data-v="" aria-label="All prayers" aria-pressed="${!prefs.prayer}">All</button></div></span>
       ${opts.roles ? `<span class="tool-show"><span class="tool-label">Show</span><div class="chips" data-ctl="roles" role="group" aria-label="Roles to show">
         <button type="button" class="chip all" data-v="" aria-pressed="${!sel.length}">All roles</button>
-        ${MAIN_ROLES.map((c) => `<button type="button" class="chip" data-rolevar="${c}" data-v="${c}" aria-pressed="${sel.includes(c)}">${icon(c)}${esc(R[c].name)}</button>`).join("")}
+        ${live(MAIN_ROLES).map((c) => `<button type="button" class="chip" data-rolevar="${c}" data-v="${c}" aria-pressed="${sel.includes(c)}">${icon(c)}${esc(R[c].name)}</button>`).join("")}
       </div></span>` : ""}
       ${opts.layout ? `<span class="tool-pair hide-sm"><span class="tool-label">Layout</span><div class="seg" data-ctl="layout" role="group" aria-label="Layout">
         <button type="button" data-v="auto" aria-pressed="${prefs.layout === "auto"}">Auto</button><button type="button" data-v="columns" aria-pressed="${prefs.layout === "columns"}">Columns</button><button type="button" data-v="list" aria-pressed="${prefs.layout === "list"}">List</button></div></span>` : ""}
@@ -697,15 +706,16 @@
 
   function makeDiagram(host, roles) {
     const dg = new Diagram(host, D, SCENES, {
-      roles, labels: prefs.labels, stepOrder, speed: prefs.speed,
+      roles, labels: prefs.labels, stepOrder, speed: prefs.speed, through: prefs.through,
       onLabels: (on) => { prefs.labels = on; savePrefs(); },
       onSpeed: (v) => { prefs.speed = v; savePrefs(); },
+      onThrough: (v) => { prefs.through = v; savePrefs(); },
     });
     return dg;
   }
   const FACING_KEY = '<span class="facing-key">▲ facing</span>';   // the key to the pointer on each figure; kept at every width
   function legendHTML(roles) {
-    const show = roles && roles.length ? roles : ["C", "D", "S", "T", "Cr", "Tb"];
+    const show = live(roles && roles.length ? roles : ["C", "D", "S", "T", "Cr", "Tb"]);
     return show.map((c) => `<span>${icon(c)}${esc(R[c].name)}</span>`).join("") + FACING_KEY;
   }
 
@@ -817,13 +827,26 @@
        diagram goes to the edge's step or the step on the reading line. */
     const resync = () => {
       if (suppress) { edgeTimer = setTimeout(resync, 300); return; }
+      if (dg.playing) return;                           // the page's own scroll, as Play follows the text: Play keeps the diagram
       if (edge()) return;
       const y = LINE();
       const n = shownSteps().find((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom >= y; });
       if (n && (n !== active || shownAt !== n.dataset.part + "/" + n.dataset.key)) show(n, !phone());
     };
+    /* Only the reader's own scroll stops Play: a wheel, a touch, a key that scrolls, or the scroll bar, just before the
+       scroll. The page's own scrolls (Play following the text, the browser keeping the place when a step above changes
+       height) leave Play running (December 16, 2026: Play had stopped after a step when the browser moved the page). */
+    let userAt = -1e9;
+    const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"]);
+    const onInput = (e) => {
+      if (e.type === "keydown" && (!SCROLL_KEYS.has(e.key) || (e.target.closest && e.target.closest("input, select, textarea, button, a, [contenteditable]")))) return;
+      if (e.type === "pointerdown" && e.target !== document.documentElement) return;   // the scroll bar
+      userAt = performance.now();
+    };
+    const INPUTS = ["wheel", "touchmove", "keydown", "pointerdown"];
+    INPUTS.forEach((t) => window.addEventListener(t, onInput, { passive: true }));
     const onScroll = () => {
-      if (!suppress && dg.playing) dg.pause();
+      if (dg.playing && performance.now() - userAt < 800) dg.pause();
       clearTimeout(edgeTimer); edgeTimer = setTimeout(resync, 360);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -851,7 +874,38 @@
       }
       show(node, true);
     });
-    undraw.push(() => { io.disconnect(); dg.pause(); clearTimeout(timer); clearTimeout(edgeTimer); window.removeEventListener("scroll", onScroll); });
+    /* The whole liturgy (the Rector, December 16, 2026: "an option for stop section by section or for play through the
+       whole liturgy"). With it chosen under the diagram, Play goes on at the end of a part to the next part that this page
+       shows, from its start, and the arrows cross from the last step of a part to the next part, or from the first back
+       to the part before. Section by section, Play stops at the end of each part, as before. */
+    const partNode = (dir) => {
+      const ns = shownSteps().filter((n) => n.dataset.part), cur = dg.partId;
+      const at = ns.map((n, i) => (n.dataset.part === cur ? i : -1)).filter((i) => i >= 0);
+      if (!at.length) return null;
+      if (dir > 0) return ns.slice(at[at.length - 1] + 1).find((n) => n.dataset.part !== cur) || null;
+      const before = ns.slice(0, at[0]);
+      return before.length ? before[before.length - 1] : null;
+    };
+    // the page brings the part's step onto the reading line (so that, once the scroll rests, the step there is this one),
+    // and holds its own observers while it scrolls
+    const bring = (node) => {
+      suppress = true; clearTimeout(timer);
+      const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const r = node.getBoundingClientRect();
+      window.scrollBy({ top: r.top - (LINE() - Math.min(40, r.height / 2)), behavior: calm ? "auto" : "smooth" });
+      timer = setTimeout(() => { suppress = false; }, 1400);
+    };
+    dg.onEnd = () => {
+      const n = partNode(1); if (!n) return false;
+      show(n, false, true); bring(n); dg.play();
+      return true;
+    };
+    dg.onEdge = (dir) => {
+      const n = partNode(dir); if (!n) return false;
+      bring(n); show(n, true);
+      return true;
+    };
+    undraw.push(() => { io.disconnect(); dg.pause(); clearTimeout(timer); clearTimeout(edgeTimer); window.removeEventListener("scroll", onScroll); INPUTS.forEach((t) => window.removeEventListener(t, onInput)); });
     // hold: the scroll that brings a named step into view must not hand the diagram to the step beside it
     const hold = () => { suppress = true; clearTimeout(timer); timer = setTimeout(() => { suppress = false; }, 900); };
     // after a redraw that keeps the reader's place: the step on the reading line, or the next one below it
@@ -879,7 +933,7 @@
         target = [twin ? twin.id : "sec-" + sec.num];
         history.replaceState(null, "", "#/liturgy/" + target[0]);
       }
-      const sel = prefs.roles;
+      const sel = activeRoles();
       const layout = drawn = effectiveLayout();
       const cols = columnsFor(sel);
       const parts = partsFor(prefs.incense);
@@ -950,7 +1004,7 @@
             main.querySelector(".text-pane").insertAdjacentHTML("afterbegin", `<div class="notice" role="status"><span>That step is for ${esc(prayerList(other.prayer))}; the Prayer setting shows ${esc(prayerName(prefs.prayer))}.</span><button type="button" class="btn" data-act="allprayers">Show all prayers</button></div>`);
             main.querySelector('[data-act="allprayers"]').addEventListener("click", () => { prefs.prayer = ""; savePrefs(); render(); refocus('[data-ctl="prayer"] [data-v=""]'); });
           } else if (hid) {
-            const who = [...new Set(hid.entries.flatMap((e) => e.roles))];
+            const who = live([...new Set(hid.entries.flatMap((e) => e.roles))]);
             main.querySelector(".text-pane").insertAdjacentHTML("afterbegin", `<div class="notice" role="status"><span>${hid.label ? `Step ${esc(hid.label)}` : "That step"} of ${esc(target[0])} (${esc(roleList(who))}) is hidden by your Show setting.</span><button type="button" class="btn" data-act="showall">Show all roles</button></div>`);
             main.querySelector('[data-act="showall"]').addEventListener("click", () => { prefs.roles = []; savePrefs(); render(); refocus('[data-ctl="roles"] [data-v=""]'); });
           }
@@ -989,7 +1043,7 @@
     if (stp.cue) return stp.cue;
     return si === 0 && mom.cue ? mom.cue : "";
   }
-  const otherRoles = (code) => PICK_ROLES.filter((c) => c !== code).map((c) => `<a href="#/role/${c}">${esc(R[c].name)}</a>`).join(" · ");
+  const otherRoles = (code) => live(PICK_ROLES).filter((c) => c !== code).map((c) => `<a href="#/role/${c}">${esc(R[c].name)}</a>`).join(" · ");
   /* where the LEM's part is found (ruling 143): Sections 3 and 5, in step form from v29. Shown only where no step or card names the LEM */
   function lemNote() {
     const link = (n, words) => (D.sections.some((s) => s.num === n) ? `<a href="#/liturgy/sec-${n}">${words}</a>` : words);
@@ -1065,7 +1119,7 @@
             const art = `<article class="rstep" data-rolevar="${code}" data-part="${p.id}" data-key="${esc(s.key)}">
               ${cue ? `<div class="rcue"><span class="lbl">Cue</span>${cue}</div>` : ""}${stepTag(s)}${rc(-1)}${rc(mine[0].i)}
               <div class="rtext">${stepButton(s, "rnum", ".")}${mine.map(({ x: e, i, lent }, k) => (k ? rc(i) : "") + (lent ? `<div class="lent">${whoTag(e.roles)}${e.html}</div>` : e.html)).join("")}</div>
-              ${others.length ? `<details class="others"><summary>What the others do</summary>${others.map((e) => `<div class="orow"><b>${esc(roleList(e.roles))}:</b> ${plain(e.html)}</div>`).join("")}</details>` : ""}
+              ${others.length ? `<details class="others"><summary>What the others do</summary>${others.map((e) => `<div class="orow"><b>${esc(roleList(live(e.roles)))}:</b> ${plain(e.html)}</div>`).join("")}</details>` : ""}
               ${notesHTML(s)}
             </article>`;
             if (everyone) fh += art; else mh += art;
@@ -1137,7 +1191,7 @@
       const card = cardHTML(code, prefs.incense);
       main.innerHTML = `<div class="wrap"><h1 class="sr">Role cards</h1>
         <div class="cards-bar">
-          <div class="chips" role="group" aria-label="Role">${PICK_ROLES.map((c) => `<a class="chip" data-rolevar="${c}" href="#/cards/${c}"${c === code ? ' aria-current="page"' : ""}>${icon(c)}${esc(R[c].name)}</a>`).join("")}</div>
+          <div class="chips" role="group" aria-label="Role">${roles.map((c) => `<a class="chip" data-rolevar="${c}" href="#/cards/${c}"${c === code ? ' aria-current="page"' : ""}>${icon(c)}${esc(R[c].name)}</a>`).join("")}</div>
           <div class="seg" data-ctl="incense" role="group" aria-label="Incense"><button type="button" data-v="0" aria-pressed="${!prefs.incense}">Without incense</button><button type="button" data-v="1" aria-pressed="${prefs.incense}">With incense</button></div>
           <button type="button" class="btn primary" data-act="print"${card ? "" : " disabled"}>Print this card</button>
           <button type="button" class="btn" data-act="printall">Print all cards</button>
