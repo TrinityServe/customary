@@ -221,11 +221,16 @@
         this.caption.setAttribute("aria-live", "polite");
         // Play begins the step shown at its start when that step was shown done and has not been played since (the
         // Rector, December 16, 2026: it began at step 2, the first step being shown done); at the end it begins again
-        // With the whole liturgy chosen, Play at the end of a part goes on to the next part; at the end of the last it begins again
+        // Play begins the step shown, from its start, however it came to be shown: by the page, by a tap, by the reader's
+        // scroll, or by an arrow (the Rector, December 16, 2026: "the liturgy not starting at the beginning"). Paused in
+        // the middle of a movement, it goes on from there. At the end of a part, with the whole liturgy chosen, it goes
+        // on to the next part; otherwise, and at the end of the last, it begins the part again.
         if (act === "play") {
           if (this.playing) this.pause();
-          else if (this.comp && this.t < this.comp.total - 0.05) this.play(this.fromStart);
-          else if (this.comp && !(this.through && this.onEnd && this.onEnd())) this.play(0);
+          else if (!this.comp) return;
+          else if (this.fromStart != null) this.play(this.fromStart);
+          else if (this.t < this.comp.total - 0.05) this.play();
+          else if (!(this.through && this.onEnd && this.onEnd())) this.play(0);
         }
         if (act === "prev") this.stepBy(-1);
         if (act === "next") this.stepBy(1);
@@ -310,6 +315,7 @@
     }
     playRange(t0, t1, fromStart) {
       this.pause();
+      this.rangeFrom = t0;                                // a step played alone: at its end Play begins it again
       if (fromStart) this.t = t0;
       this.stopAt = t1;
       this.play();
@@ -319,6 +325,7 @@
       if (from != null) this.t = from;
       this.rest = null; this.fromStart = null;
       this.playing = true;
+      this.startedAt = performance.now();                 // the page asks whether the reader's input came after this
       this.controls.querySelector("[data-act=play]").innerHTML = PAUSE;
       let last = performance.now();
       const tick = (now) => {
@@ -328,6 +335,7 @@
         if (this.t >= end) {
           const whole = this.stopAt == null;                // Play itself, not one step's movement
           this.t = end - 0.001; this.render(this.t); this.pause();
+          if (!whole) this.fromStart = this.rangeFrom;      // one step's movement, shown done: Play begins it again
           if (whole && this.through && this.onEnd) this.onEnd();
           return;
         }

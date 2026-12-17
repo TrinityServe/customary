@@ -45,7 +45,9 @@
       prayer: one("prayer", PRAYERS, ""),                // "" is All: every prayer, as the hard copy has them
       textView: one("textView", ["cues", "text"], "cues"),   // the Cues / Text switch, Sursum Corda to the fraction (held item 30)
       speed: one("speed", [0.5, 1, 1.5, 2], 1),           // the diagram's playback speed (the Rector, December 16, 2026)
-      through: flag("through", false),                    // Play runs section by section (false) or through the whole liturgy
+      // Play runs through the whole liturgy unless the reader chooses section by section (the Rector, December 16, 2026: the
+      // liturgy "stopping at the end of the entrance"); a new name, so that the earlier default saved in a browser is not read
+      play: one("play", ["whole", "section"], "whole"),
     };
   }
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* private window */ } }
@@ -706,10 +708,10 @@
 
   function makeDiagram(host, roles) {
     const dg = new Diagram(host, D, SCENES, {
-      roles, labels: prefs.labels, stepOrder, speed: prefs.speed, through: prefs.through,
+      roles, labels: prefs.labels, stepOrder, speed: prefs.speed, through: prefs.play !== "section",
       onLabels: (on) => { prefs.labels = on; savePrefs(); },
       onSpeed: (v) => { prefs.speed = v; savePrefs(); },
-      onThrough: (v) => { prefs.through = v; savePrefs(); },
+      onThrough: (v) => { prefs.play = v ? "whole" : "section"; savePrefs(); },
     });
     return dg;
   }
@@ -798,7 +800,8 @@
     const edgeNode = () => {
       const ns = shownSteps(); if (!ns.length) return null;
       const y = LINE();
-      if (ns[0].getBoundingClientRect().top > y) return ns[0];
+      // at the top of the page, the first step, whatever the height of the window (a tall one brings it to the line)
+      if (ns[0].getBoundingClientRect().top > y || window.scrollY < 4) return ns[0];
       if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 4) return null;
       // at the foot of the page: the last step, if it cannot come up to the line, or if it stands above the line with
       // nothing on the line below it (the Liturgy's reading sections, which follow its last step, keep their own place)
@@ -846,7 +849,8 @@
     const INPUTS = ["wheel", "touchmove", "keydown", "pointerdown"];
     INPUTS.forEach((t) => window.addEventListener(t, onInput, { passive: true }));
     const onScroll = () => {
-      if (dg.playing && performance.now() - userAt < 800) dg.pause();
+      // input made after the playing began: a wheel that brought a step to the line, and so set it playing, does not stop it
+      if (dg.playing && userAt > (dg.startedAt || 0) && performance.now() - userAt < 800) dg.pause();
       clearTimeout(edgeTimer); edgeTimer = setTimeout(resync, 360);
     };
     window.addEventListener("scroll", onScroll, { passive: true });

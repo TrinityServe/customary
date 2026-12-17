@@ -1,9 +1,9 @@
 /* Offline copy: keeps the app working in the sacristy once it has loaded once. */
-const CACHE = "customary-v38-2026-12-16d";
-const FILES = ["./", "index.html", "app.css?v=20261216q", "app.js?v=20261216q", "engine.js?v=20261216q", "textview.js?v=20261216q", "scenes.js?v=20261216q", "data.js?v=20261216q", "icon.svg", "manifest.webmanifest",
+const CACHE = "customary-v38-2026-12-16e";
+const FILES = ["./", "index.html", "app.css?v=20261216s", "app.js?v=20261216s", "engine.js?v=20261216s", "textview.js?v=20261216s", "scenes.js?v=20261216s", "data.js?v=20261216s", "icon.svg", "manifest.webmanifest",
   "fonts/Quattrocento-Regular.ttf", "fonts/Quattrocento-Bold.ttf", "fonts/QuattrocentoSans-Regular.ttf", "fonts/QuattrocentoSans-Bold.ttf",
   "fonts/QuattrocentoSans-Italic.ttf", "fonts/QuattrocentoSans-BoldItalic.ttf", "fonts/Cardo-Regular.ttf", "apple-touch-icon.png", "fonts/OFL.txt",
-  "quiz.js?v=20261216q", "quiz-view.js?v=20261216q"];   // the quiz (v39): fetched when opened, kept for the offline copy
+  "quiz.js?v=20261216s", "quiz-view.js?v=20261216s"];   // the quiz (v39): fetched when opened, kept for the offline copy
 const HARDCOPY = "customary-hard-copy.pdf";   // not in FILES: fetched when a reader first opens it, then kept (ruling 145)
 /* In the public build the app links the hard copy to the PDF attached to the version's GitHub Release (ruling 427.2). That is
    another site's file, which this worker leaves alone (see the fetch handler below), so it is not kept offline there. */
