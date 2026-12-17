@@ -21,14 +21,17 @@ are in these files:
   toc-pages.js              the hard copy's contents page numbers
   scenes.js                 the drawings: where each minister stands and moves
                             at each step, with the captions
-  icon.svg                  the app's icon
-  apple-touch-icon.png      the app's icon, for a phone's Home Screen
+  favicon-32.png            the app's icon in a browser's tab
+  favicon-192.png           the same, larger, for a browser that asks for it
+  icon-192.png              the app's icon once it is installed
+  icon-512.png              the same, larger
+  apple-touch-icon.png      the app's icon on a phone's Home Screen
   customary-hard-copy.pdf   the hard copy (in the public repository it is
                             attached to each version's release, not kept with
                             these files)
 
 The floor plan and the role icons come from the parish's own drawing of the
-church.
+church. The app's icons are Trinity's mark, from the parish's brand kit.
 
 
 2. The App's Code: The MIT License
