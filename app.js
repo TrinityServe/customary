@@ -371,7 +371,7 @@
           <div class="role-picker">${rolePicker()}</div>
         </div>
         ${D.meta.quiz ? `<a class="entry photo-quiz" href="#/quiz"><h2>Quiz yourself</h2>
-          <p>Answer 10 to 100 questions drawn at random from the whole customary, the liturgy, or your own role. After each one you see the right answer and where the customary gives it.</p>
+          <p>Answer 10 to 100 questions drawn at random from the whole customary, the liturgy, your own role, or one topic: comportment, or colors and seasons. After each one you see the right answer and where the customary gives it.</p>
           <span class="go">Start a quiz</span></a>` : ""}
       </div>
       <div class="howto">

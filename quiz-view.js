@@ -37,8 +37,11 @@
   const allowance = (q, ans) => (q.maxEdits != null ? q.maxEdits : (ans.replace(/ /g, "").length <= 6 ? 1 : 2));   // Q6.5
 
   /* ---------------------------------------------------------------- tracks and the draw */
+  // the topic modules (the Rector, December 17, 2026): drawn from the questions the bank tags with the topic
+  const TOPICS = [{ id: "comportment", name: "Comportment", topic: true }, { id: "seasons", name: "Colors and seasons", topic: true }];
+  const isTopic = (id) => TOPICS.some((t) => t.id === id);
   function tracks() {
-    const t = [{ id: "whole", name: "The whole customary" }, { id: "liturgy", name: "The liturgy" }];
+    const t = [{ id: "whole", name: "The whole customary" }, { id: "liturgy", name: "The liturgy" }].concat(TOPICS);
     for (const r of X.D.roles) t.push({ id: r.code, name: r.name, role: true });
     t.push({ id: "kids", name: "For children (acolytes)" });
     return t;
@@ -47,9 +50,17 @@
     if (track === "kids") return q.tracks.includes("kids");
     if (q.tracks.includes("kids")) return false;
     if (track === "whole") return true;
+    if (isTopic(track)) return (q.topics || []).includes(track);
     return q.tracks.includes("all") || q.tracks.includes(track);
   }
-  const stepKey = (q) => (q.step ? q.step.part + "/" + q.step.key : null);
+  // questions on one fact count as one for the draw, so that one quiz never asks it twice (the quiz audit, December 17,
+  // 2026): a step's questions; a term's typed and choice forms; a day's color, and its rite and Prayer, typed and chosen
+  const PAIRS = [[/^gloss(?:mc)?-(.+?)(?:~\d+)?$/, "term:"], [/^cal-color(?:text)?-(.+)$/, "color:"], [/^cal-prayer(?:letter)?-(.+)$/, "prayer:"]];
+  const stepKey = (q) => {
+    if (q.step) return q.step.part + "/" + q.step.key;
+    for (const [rx, p] of PAIRS) { const m = q.id.match(rx); if (m) return p + m[1]; }
+    return null;
+  };
   const sectionOf = (q) => (q.step ? String(q.step.part).split(".")[0] : "?");
 
   /* Take k from the list, spread across its groups (weighted by what each group has left), never two from one step. */
@@ -75,6 +86,7 @@
     const pool = X.Q.questions.filter((q) => inPool(q, track));
     const used = new Set();
     if (track === "kids") return spread(pool, n, (q) => q.category, used);
+    if (isTopic(track)) return shuffle(spread(pool, n, (q) => q.id.split("-").slice(0, 2).join("-"), used));   // spread across the kinds of question
     const steps = pool.filter((q) => q.category === "steps"), ground = pool.filter((q) => q.category !== "steps");
     const share = X.R[track] ? STEP_SHARE.role : track === "liturgy" ? STEP_SHARE.liturgy : steps.length / pool.length;
     const ks = Math.min(steps.length, Math.round(n * share));
