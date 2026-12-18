@@ -1272,7 +1272,7 @@
           marks: [mk("CD", "comes out as the sacred ministers are communing; stands in line next to the crucifer", { dur: 2.2 }),
                   mk("D", "one step down on the north side; waits in front of the Torch Seats", { dur: 1.6 }),
                   mk(["C", "S"], "counterclockwise along the south side", { t0: 0.6, dur: 2 }),
-                  mk("C", "the Bread to the LEM", { t0: 2.7, dur: 0.9 }), mk("S", "the Cup to the LEM", { t0: 4.0, dur: 0.9 })] },
+                  mk("C", "the Bread to the EM", { t0: 2.7, dur: 0.9 }), mk("S", "the Cup to the EM", { t0: 4.0, dur: 0.9 })] },
         // 15, continued: the LEM, having received first, at once takes the station cruet from the south side of the altar and
         // departs in front of the lectern (step 16); C and S go on to the -Fer Seats: T first, on incense days
         { step: "15", view: V.choir5,
@@ -1332,7 +1332,7 @@
           moves: [mv("LEM", southAisleToStation, { dur: 5.2, face: "N" }),
                   mv("LEM", [P.cupStation], { after: true, wait: 1.8, dur: 0.4, hide: true })],
           marks: [mk("LEM", "to the Single Cup Station at the rear of the nave", { dur: 3 }),
-                  mk("LEM", "at the station, by the LEM's own instructions; afterward the cruet to the side altar", { t0: 5.2, dur: 1.8 })] },
+                  mk("LEM", "at the station, by the EM's own instructions; afterward the cruet to the side altar", { t0: 5.2, dur: 1.8 })] },
         // 17: C comes down the altar steps, on the north side, to the far south (lectern) end of the rail; S from the Epistle-side
         // pavement light to the lectern end behind C; D to the Gospel-side pavement light, facing the altar turned in toward
         // the center at an angle (ruling 427.7). No bow at these crossings

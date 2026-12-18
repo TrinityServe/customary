@@ -1053,7 +1053,7 @@
   /* where the LEM's part is found (ruling 143): Sections 3 and 5, in step form from v29. Shown only where no step or card names the LEM */
   function lemNote() {
     const link = (n, words) => (D.sections.some((s) => s.num === n) ? `<a href="#/liturgy/sec-${n}">${words}</a>` : words);
-    return `The lay eucharistic minister's part is in ${link("3", "Section 3 (the offertory)")} and ${link("5", "Section 5 (Communion)")}. What the LEM does at the Single Cup Station is in the LEM's own printed instructions.`;
+    return `The eucharistic minister's part is in ${link("3", "Section 3 (the offertory)")} and ${link("5", "Section 5 (Communion)")}. What the EM does at the Single Cup Station is in the LEM's own printed instructions.`;
   }
   /* a role that no step names (none, from v29, when all five sections are in step form) */
   const notNamed = (role) => `No step of Sections 1 to 5 names the ${esc(role.name.toLowerCase())}.`;
@@ -1207,7 +1207,7 @@
           <button type="button" class="btn" data-act="printall">Print all cards</button>
         </div>
         ${banner()}
-        <div class="card-host">${card || `<div class="none-yet">${code === "LEM" ? `There is no card for the lay eucharistic minister. ${lemNote()}`
+        <div class="card-host">${card || `<div class="none-yet">${code === "LEM" ? `There is no card for the eucharistic minister. ${lemNote()}`
           : `No card for the ${esc(R[code].name.toLowerCase())} ${code === "T" ? "without incense: the thurifer serves only on incense days." : "in Sections 1 to 5."}`}</div>`}</div>
       </div>`;
       main.querySelector('[data-ctl="incense"]').addEventListener("click", (e) => {
