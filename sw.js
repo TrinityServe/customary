@@ -1,18 +1,18 @@
 /* Offline copy: keeps the app working in the sacristy once it has loaded once. */
-const CACHE = "customary-v42-2026-12-18b";
-const FILES = ["./", "index.html", "app.css?v=20261218b", "app.js?v=20261218b", "engine.js?v=20261218b", "textview.js?v=20261218b", "scenes.js?v=20261218b", "data.js?v=20261218b", "favicon-32.png", "favicon-192.png", "icon-192.png", "icon-512.png", "manifest.webmanifest",
+const CACHE = "customary-v44-2026-12-19";
+const FILES = ["./", "index.html", "app.css?v=20261219b", "app.js?v=20261219b", "engine.js?v=20261219b", "textview.js?v=20261219b", "scenes.js?v=20261219b", "data.js?v=20261219b", "favicon-32.png", "favicon-192.png", "icon-192.png", "icon-512.png", "manifest.webmanifest",
   "fonts/Quattrocento-Regular.ttf", "fonts/Quattrocento-Bold.ttf", "fonts/QuattrocentoSans-Regular.ttf", "fonts/QuattrocentoSans-Bold.ttf",
   "fonts/QuattrocentoSans-Italic.ttf", "fonts/QuattrocentoSans-BoldItalic.ttf", "fonts/Cardo-Regular.ttf", "apple-touch-icon.png", "fonts/OFL.txt",
   "img/trinity-oshkosh-altar-cruets.jpg", "img/trinity-oshkosh-celebrant-deacon-altar.jpg", "img/trinity-oshkosh-altar-cross-candle.jpg",
   "img/trinity-oshkosh-gospel-book.jpg",   // the home cards' photographs (December 16, 2026)
-  "quiz.js?v=20261218b", "quiz-view.js?v=20261218b"];   // the quiz (v39): fetched when opened, kept for the offline copy
+  "quiz.js?v=20261219b", "quiz-view.js?v=20261219b"];   // the quiz (v39): fetched when opened, kept for the offline copy
 const HARDCOPY = "customary-hard-copy.pdf";   // not in FILES: fetched when a reader first opens it, then kept (ruling 145)
 /* In the public build the app links the hard copy to the PDF attached to the version's GitHub Release (ruling 427.2). That is
    another site's file, which this worker leaves alone (see the fetch handler below), so it is not kept offline there. */
 /* The hard copy is kept in a store of its own, named for the hard copy's version (v35, finding R5-09): a release that
    changes only the app keeps it, and a release with a new hard copy names a new store, so the old one goes and the new
    file is fetched when next opened. At each release CACHE changes; HARDCOPY_CACHE changes whenever the PDF does. */
-const HARDCOPY_CACHE = "customary-hard-copy-v42";   // the role colours of December 16, 2026: a new store, so phones fetch the PDF again
+const HARDCOPY_CACHE = "customary-hard-copy-v44";   // the role colours of December 16, 2026: a new store, so phones fetch the PDF again
 const WAIT = 4000;                            // milliseconds to wait on the network before a stored copy answers
 const ROOT = new URL("./", self.location).pathname;   // the app's own folder
 

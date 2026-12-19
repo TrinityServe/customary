@@ -63,14 +63,99 @@
   };
   const sectionOf = (q) => (q.step ? String(q.step.part).split(".")[0] : "?");
 
-  /* Take k from the list, spread across its groups (weighted by what each group has left), never two from one step. */
-  function spread(list, k, groupOf, used) {
+  /* Questions that give one another away (the second quiz audit, December 18, 2026; the Rector, the same day: they may
+     stand in one quiz, but far enough apart that remembering the last few questions does not give one away). By the blind
+     retest, two questions of one moment, or within two steps of each other in one part, gave each other away about one
+     time in four; the bank also lists the pairs the test-takers named (meta.apart, [the one that gives, the one given
+     away]). In a quiz of 25 or more such a pair is set at least GAP questions apart, the one given away first where that
+     can be done; a shorter quiz has no room for the gap, so it leaves one of the pair out while the pool has others. */
+  const GAP = 12;
+  let APART = null, GIVES = null, WHERE = null, LEADS = null, KEEP_OUT = false;
+  function prepApart() {
+    if (APART) return;
+    APART = new Map(); GIVES = new Map(); WHERE = new Map(); LEADS = []; WHERES.clear();
+    const add = (m, a, b) => { if (!m.has(a)) m.set(a, new Set()); m.get(a).add(b); };
+    for (const [giver, given] of (X.Q.meta.apart || [])) { add(APART, giver, given); add(APART, given, giver); add(GIVES, giver, given); }
+    for (const sec of X.D.sections || []) for (const p of sec.parts || []) {
+      let i = 0;
+      for (const m of p.moments || []) for (const st of m.steps || []) {
+        const w = { part: p.id, i: i++, moment: sec.num + "|" + m.title };
+        WHERE.set(p.id + "/" + st.key, w); LEADS.push([p.id + "-" + st.key + "-", w]);
+      }
+    }
+    LEADS.sort((x, y) => y[0].length - x[0].length);   // the longest key first, so that "2a" is not taken for "2"
+  }
+  /* The steps a question touches (the blind retest of December 19, 2026). Its own step: a question on the Text view's
+     acts carries its step's key in braces, which is the same step. And for a "what comes next" question, the step its
+     lead-in names (next-2.A-3-T tells step 3 and asks step 7), since the lead-in gives that step's questions away. */
+  const WHERES = new Map();
+  function wheresOf(q) {
+    let out = WHERES.get(q.id);
+    if (out) return out;
+    out = [];
+    if (q.step) { const w = WHERE.get(q.step.part + "/" + String(q.step.key).replace(/^\{|\}$/g, "")); if (w) out.push(w); }
+    if (q.id.startsWith("next-")) { const rest = q.id.slice(5), l = LEADS.find((x) => rest.startsWith(x[0])); if (l && !out.includes(l[1])) out.push(l[1]); }
+    WHERES.set(q.id, out);
+    return out;
+  }
+  const whereOf = (q) => wheresOf(q)[0] || null;
+  function clash(a, b) {
+    if (a === b) return false;
+    const s = APART.get(a.id);
+    if (s && s.has(b.id)) return true;
+    for (const x of wheresOf(a)) for (const y of wheresOf(b)) if (x.moment === y.moment || (x.part === y.part && Math.abs(x.i - y.i) <= 2)) return true;
+    return false;
+  }
+  // true when asking a before b would give b away: the bank says so, or a stands at a later step of b's part (its lead-in
+  // tells what came before)
+  function givesAway(a, b) {
+    const s = GIVES.get(a.id);
+    if (s && s.has(b.id)) return true;
+    const x = whereOf(a), y = whereOf(b);
+    return !!(x && y && x.part === y.part && x.i > y.i && clash(a, b));
+  }
+  /* The order of one quiz: shuffled, then mended by swaps until no clashing pair stands nearer than the gap (or no swap
+     helps), with the one given away first as the lesser aim. */
+  function spaced(list) {
+    const a = shuffle(list), n = a.length, gap = Math.min(GAP, Math.floor(n / 2));
+    const pairs = [];                                  // [i, j, wrong way round when i stands first]
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (clash(a[i], a[j])) {
+      const ij = givesAway(a[i], a[j]), ji = givesAway(a[j], a[i]);
+      pairs.push([i, j, ij && !ji ? 1 : ji && !ij ? -1 : 0]);
+    }
+    if (!pairs.length) return a;
+    const pos = a.map((_, i) => i);                    // pos[k]: where the k-th question of the first shuffle now stands
+    const cost = () => pairs.reduce((t, [i, j, w]) => {
+      const d = pos[j] - pos[i], near = Math.abs(d) < gap ? 100 * (gap - Math.abs(d)) : 0;
+      return t + near + ((w === 1 && d > 0) || (w === -1 && d < 0) ? 1 : 0);
+    }, 0);
+    let c = cost();
+    for (let tries = 0; c > 0 && tries < 40 * n + 400; tries++) {
+      const pr = pairs[rand(pairs.length)], k = pr[rand(2)], m = rand(n);
+      if (k === m) continue;
+      [pos[k], pos[m]] = [pos[m], pos[k]];
+      const c2 = cost();
+      if (c2 <= c) c = c2; else [pos[k], pos[m]] = [pos[m], pos[k]];
+    }
+    const out = new Array(n);
+    for (let k = 0; k < n; k++) out[pos[k]] = a[k];
+    return out;
+  }
+
+  /* Take k from the list, spread across its groups (weighted by what each group has left), never two from one step, and
+     none that clashes with a question already chosen while the pool has others. */
+  function spread(list, k, groupOf, used, chosen) {
     const groups = new Map();
     for (const q of shuffle(list)) { const g = groupOf(q); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(q); }
-    const out = [];
+    const out = [], held = [];
     const take = (g) => {
       const arr = groups.get(g);
-      while (arr.length) { const q = arr.shift(); const sk = stepKey(q); if (sk && used.has(sk)) continue; if (sk) used.add(sk); out.push(q); return true; }
+      while (arr.length) {
+        const q = arr.shift(); const sk = stepKey(q);
+        if (sk && used.has(sk)) continue;
+        if (KEEP_OUT && chosen.some((c) => clash(c, q))) { held.push(q); continue; }
+        if (sk) used.add(sk); out.push(q); chosen.push(q); return true;
+      }
       return false;
     };
     if (k >= groups.size) for (const g of shuffle([...groups.keys()])) { if (out.length >= k) break; take(g); }   // reach every group first
@@ -80,23 +165,37 @@
       let r = rand(live.reduce((n, [, a]) => n + a.length, 0));
       for (const [g, a] of live) { if (r < a.length) { take(g); break; } r -= a.length; }
     }
+    while (out.length < k && held.length) {              // the pool ran short: fill with the ones that clash least
+      let best = -1, low = Infinity;
+      for (let i = 0; i < held.length; i++) {
+        const sk = stepKey(held[i]);
+        if (sk && used.has(sk)) continue;
+        const n = chosen.reduce((t, c) => t + (clash(c, held[i]) ? 1 : 0), 0);
+        if (n < low) { low = n; best = i; }
+      }
+      if (best < 0) break;
+      const q = held.splice(best, 1)[0]; const sk = stepKey(q);
+      if (sk) used.add(sk); out.push(q); chosen.push(q);
+    }
     return out;
   }
   function draw(track, n) {
     const pool = X.Q.questions.filter((q) => inPool(q, track));
-    const used = new Set();
-    if (track === "kids") return spread(pool, n, (q) => q.category, used);
-    if (isTopic(track)) return shuffle(spread(pool, n, (q) => q.id.split("-").slice(0, 2).join("-"), used));   // spread across the kinds of question
+    const used = new Set(), chosen = [];
+    prepApart();
+    KEEP_OUT = n < 25;
+    if (track === "kids") return spread(pool, n, (q) => q.category, used, chosen);
+    if (isTopic(track)) return spaced(spread(pool, n, (q) => q.id.split("-").slice(0, 2).join("-"), used, chosen));   // spread across the kinds of question
     const steps = pool.filter((q) => q.category === "steps"), ground = pool.filter((q) => q.category !== "steps");
     const share = X.R[track] ? STEP_SHARE.role : track === "liturgy" ? STEP_SHARE.liturgy : steps.length / pool.length;
     const ks = Math.min(steps.length, Math.round(n * share));
-    let picked = spread(steps, ks, sectionOf, used);
-    picked = picked.concat(spread(ground, n - picked.length, (q) => q.category, used));
-    if (picked.length < n) picked = picked.concat(spread(steps.filter((q) => !picked.includes(q)), n - picked.length, sectionOf, used));
+    let picked = spread(steps, ks, sectionOf, used, chosen);
+    picked = picked.concat(spread(ground, n - picked.length, (q) => q.category, used, chosen));
+    if (picked.length < n) picked = picked.concat(spread(steps.filter((q) => !picked.includes(q)), n - picked.length, sectionOf, used, chosen));
     if (n >= 25) {                                      // Q6.8: some open text or naming, and at least one tap on the plan
       const want = (types, min) => {
         let have = picked.filter((q) => types.includes(q.type)).length;
-        const spare = shuffle(pool.filter((q) => types.includes(q.type) && !picked.includes(q) && !(stepKey(q) && used.has(stepKey(q)))));
+        const spare = shuffle(pool.filter((q) => types.includes(q.type) && !picked.includes(q) && !(stepKey(q) && used.has(stepKey(q))) && !(KEEP_OUT && picked.some((c) => clash(c, q)))));
         for (let i = picked.length - 1; i >= 0 && have < min && spare.length; i--) {
           const q = picked[i];
           if (q.category !== "steps" && q.type === "mc") { picked[i] = spare.shift(); have++; }
@@ -105,7 +204,7 @@
       want(["text", "name"], Math.ceil(n / 10));
       want(["click"], 1);
     }
-    return shuffle(picked);
+    return spaced(picked);
   }
 
   /* ---------------------------------------------------------------- the voices (Q5 v2) */
@@ -354,6 +453,18 @@
         return;
       }
       start(seg, query);
+    },
+    // for the build's own test of the draw (nothing in the app calls it): the ids one quiz would ask, in order
+    drawIds(ctx, track, n) {
+      X = ctx; X.Q = window.QUIZ; X.R = {}; for (const r of X.D.roles) X.R[r.code] = r;
+      APART = null;
+      const qs = draw(track, n), gap = Math.min(GAP, Math.floor(qs.length / 2));
+      let pairs = 0, near = 0, wrongOrder = 0;
+      for (let i = 0; i < qs.length; i++) for (let j = i + 1; j < qs.length; j++) if (clash(qs[i], qs[j])) {
+        pairs++; if (j - i < gap) near++;
+        if (givesAway(qs[i], qs[j]) && !givesAway(qs[j], qs[i])) wrongOrder++;
+      }
+      return { ids: qs.map((q) => q.id), pairs, near, wrongOrder };
     },
   };
 })();
