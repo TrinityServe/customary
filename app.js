@@ -246,7 +246,7 @@
   // the theme button's spoken name holds the word it shows, and is renewed with it
   const nameTheme = () => {
     const t = prefs.theme === "" ? "Auto" : prefs.theme === "dark" ? "Dark" : "Light", b = header.querySelector(".theme-btn");
-    b.textContent = t; b.setAttribute("aria-label", "Colour theme: " + t);
+    b.textContent = t; b.setAttribute("aria-label", "Color theme: " + t);
   };
   header.querySelector(".theme-btn").addEventListener("click", () => {
     prefs.theme = prefs.theme === "" ? "dark" : prefs.theme === "dark" ? "light" : "";
@@ -1053,7 +1053,7 @@
   /* where the LEM's part is found (ruling 143): Sections 3 and 5, in step form from v29. Shown only where no step or card names the LEM */
   function lemNote() {
     const link = (n, words) => (D.sections.some((s) => s.num === n) ? `<a href="#/liturgy/sec-${n}">${words}</a>` : words);
-    return `The eucharistic minister's part is in ${link("3", "Section 3 (the offertory)")} and ${link("5", "Section 5 (Communion)")}. What the EM does at the Single Cup Station is in the LEM's own printed instructions.`;
+    return `The Eucharistic Minister's part is in ${link("3", "Section 3 (the offertory)")} and ${link("5", "Section 5 (Communion)")}. What the EM does at the Single Cup Station is in the EM's own printed instructions.`;
   }
   /* a role that no step names (none, from v29, when all five sections are in step form) */
   const notNamed = (role) => `No step of Sections 1 to 5 names the ${esc(role.name.toLowerCase())}.`;
@@ -1146,7 +1146,7 @@
       main.innerHTML = toolbarHTML({ roles: false, layout: false }) +
         `<div class="wrap"><div class="lit">
           <aside class="diagram-pane" aria-label="Diagram"><div class="pane-head"><span class="where"></span>${peekButton}${foldButton}<a class="link-btn" href="#/cards/${code}">Role card</a></div><div class="dg"></div>
-            <div class="legend"><span>${icon(code)}${esc(role.name)} in colour; everyone else in gray</span>${FACING_KEY}</div></aside>
+            <div class="legend"><span>${icon(code)}${esc(role.name)} in color; everyone else in gray</span>${FACING_KEY}</div></aside>
           <div class="text-pane">
             <div class="role-head">${icon(code)}<h1>${esc(role.name)}</h1></div>
             <p class="role-sub">Your part, with the cues the customary gives. Tap a step to see it on the diagram.${code === "LEM" ? " What everyone does is shown in Sections 3 and 5, and folded elsewhere." : ""} Other roles: ${otherRoles(code)}. <a href="#/role/choose">Choose my role</a>${D.meta.quiz ? ` <a href="#/quiz/${esc(code)}">Quiz me on this role</a>` : ""}</p>
@@ -1188,7 +1188,7 @@
     return `<section class="card-sheet" data-rolevar="${code}">
       <header>${icon(code)}<div><h2>${esc(role.name)}</h2><div class="csub">${esc(D.meta.title)} · ${esc(D.meta.subtitle)} · ${incense ? "With incense" : "Without incense (ordinary Sundays)"}</div></div></header>
       <div class="card-body">${body}</div>
-      <div class="card-foot">From ${esc(VERSION)}${DATED ? ` of ${esc(DATED)}` : ""}${EFFECTIVE ? ` (effective ${esc(EFFECTIVE)})` : ""}. Sections 1 to 5 (the Entrance through the Dismissal). ${DRAFT ? "Prototype role card; numbers" : "Numbers"} are the steps of the full walk-through. ${esc(D.meta.footer)}</div>
+      <div class="card-foot">From ${esc(VERSION)}${DATED ? ` of ${esc(DATED)}` : ""}${EFFECTIVE ? ` (effective ${esc(EFFECTIVE)})` : ""}. Sections 1 to 5 (the entrance through the dismissal). ${DRAFT ? "Prototype role card; numbers" : "Numbers"} are the steps of the full walk-through. ${esc(D.meta.footer)}</div>
     </section>`;
   }
   let chipPicked = false;                               // a card's chip was pressed: focus goes to that chip on the page it opens
@@ -1207,7 +1207,7 @@
           <button type="button" class="btn" data-act="printall">Print all cards</button>
         </div>
         ${banner()}
-        <div class="card-host">${card || `<div class="none-yet">${code === "LEM" ? `There is no card for the eucharistic minister. ${lemNote()}`
+        <div class="card-host">${card || `<div class="none-yet">${code === "LEM" ? `There is no card for the Eucharistic Minister. ${lemNote()}`
           : `No card for the ${esc(R[code].name.toLowerCase())} ${code === "T" ? "without incense: the thurifer serves only on incense days." : "in Sections 1 to 5."}`}</div>`}</div>
       </div>`;
       main.querySelector('[data-ctl="incense"]').addEventListener("click", (e) => {

@@ -159,10 +159,12 @@
     credW: [578, 232],
     // D at the credence for the washing of the hands, north of the crucifer
     credD: [562, 232],
-    // before the step of the Sedilia Platform (its west edge at y 221), a step or two east of the altar's east side, just in
-    // front of the sedilia step (ruling 397): in front of C's seat, and
-    // at C's right. The same points the entrance uses as literals (1.A, steps 9 and 12)
-    clearC: [438, 224], clearN: [418, 224],
+    // a step or two east of the altar's east side. C and S stand all the way on the step of the Sedilia Platform (its west
+    // edge at y 221), in front of their seats, so that there is room for T; D need not go onto the step, being level with T
+    // for the imposition (ruling 528). The entrance (1.A, steps 9 and 12) and the offertory (3.A, steps 15 and 20) use them
+    clearC: [438, 214], clearN: [418, 224], clearS: [460, 214],
+    // T before C for the imposition, more or less where C stands when C is at the altar; D level with T, at C's right
+    imposeT: [440, 238], imposeD: [421, 236],
     // the lavabo at the southeast corner of the altar (the altar spans x 404 to 473, y 251 to 276): C facing south,
     // and the crucifer (or S, third reduction) facing north
     lavC: [474, 242], lavCr: [488, 242],
@@ -305,29 +307,33 @@
     });
     beats.push({ step: k.mirror, view: V.chancel, marks: [mk(["D", "C", "S"], "D–C–S, facing west")] });
     if (withT) {
-      // 9 (rulings 78 and 122): C, D, and S turn, take a step or two east, to just in front of the sedilia step, and turn again to face west; T comes
-      // before C; D steps forward for the imposition, then turns, walks to the place before the sedilia, and turns west
+      // 9 (rulings 78, 122, and 528): C, D, and S turn, take a step or two east, C and S all the way onto the sedilia step, and
+      // turn again to face west; T comes before C; D steps forward for the imposition, then turns, walks east to the place at
+      // C's right, and turns west
       beats.push({
         step: "9", view: V.sanctuary,
         moves: [
-          ...turnWalkTurn("C", P.eastC, [438, 224], "W"),
-          ...turnWalkTurn("D", P.eastN, [418, 224], "W"),
-          ...turnWalkTurn("S", P.eastS, [458, 224], "W"),
-          mv("T", [P.sacDoor, [540, 228], [500, 240], [440, 240]], { t0: 0.4, faceTo: "C" }),
-          mv("D", [[418, 224], [424, 236]], { t0: 2.2, dur: 0.5, faceTo: "T" }),
-          ...turnWalkTurn("D", [424, 236], [418, 224], "W", { t0: 6.4 }),
-          mv("T", [[440, 240], [478, 230], P.bookTable], { t0: 6.4, face: "W" }),
+          ...turnWalkTurn("C", P.eastC, P.clearC, "W"),
+          ...turnWalkTurn("D", P.eastN, P.clearN, "W"),
+          ...turnWalkTurn("S", P.eastS, P.clearS, "W"),
+          mv("T", [P.sacDoor, [540, 228], [500, 238], P.imposeT], { t0: 0.4, faceTo: "C" }),
+          mv("D", [P.clearN, P.imposeD], { t0: 2.2, dur: 0.5, faceTo: "T" }),
+          ...turnWalkTurn("D", P.imposeD, P.clearN, "W", { t0: 6.4 }),
+          mv("T", [P.imposeT, [478, 234], P.bookTable], { t0: 6.4, face: "W" }),
         ],
-        marks: [mk(["C", "D", "S"], "turn, take a step or two east, to just in front of the sedilia step, and turn again to face west", { dur: 1.6 }),
+        marks: [mk(["C", "S"], "turn, take a step or two east, all the way onto the sedilia step, and turn again to face west", { dur: 1.6 }),
+                mk("D", "the same, at C's right; need not go onto the step", { dur: 1.6 }),
+                mk("T", "comes over from the upper sacristy door, passing in front of S, to stand before C", { t0: 0.6, dur: 1.6 }),
                 mk("T", "boat to D; opens the censer", { t0: 2.8 }), mk("D", "presents the incense", { t0: 3.4 }),
                 mk("C", "blesses the incense", { t0: 4.0 }), mk("T", "thurible to D", { t0: 4.8 }), mk("D", "thurible to C", { t0: 5.4 }),
-                mk("D", "turns, walks to the place before the sedilia, and turns again to face west", { t0: 6.4, dur: 1.4 })],
+                mk("D", "turns, walks east to the place at C's right, and turns again to face west", { t0: 6.4, dur: 1.4 }),
+                mk("T", "waits in front of the Gospel/Altar Book Table", { t0: 7.0, dur: 1.0 })],
       });
       // 10: C steps forward to the east center and makes the counterclockwise circuit; D and S stay before the sedilia
       beats.push({
         step: "10", view: V.sanctuary,
         moves: [
-          mv("C", [[438, 224], P.eastC, [391, 236], [391, 284], [486, 284], [486, 236], P.eastC], { t0: 0.3, dur: 5.4, face: "W" }),
+          mv("C", [P.clearC, P.eastC, [391, 236], [391, 284], [486, 284], [486, 236], P.eastC], { t0: 0.3, dur: 5.4, face: "W" }),
         ],
         marks: [mk("C", "censes the altar on a full counterclockwise circuit", { t0: 0.6, dur: 5 }),
                 mk(["D", "S"], "stay before the sedilia, facing west", { t0: 0.6, dur: 2 })],
@@ -335,35 +341,38 @@
       // 11: D steps forward level with C, at C's right; the two turn to face each other; the thurible to D
       beats.push({
         step: "11", view: V.sanctuary,
-        moves: [mv("D", [[418, 224], P.eastN], { dur: 0.6, faceTo: "C" }), mv("C", [P.eastC], { t0: 0.7, faceTo: "D" })],
+        moves: [mv("D", [P.clearN, P.eastN], { dur: 0.6, faceTo: "C" }), mv("C", [P.eastC], { t0: 0.7, faceTo: "D" })],
         marks: [mk("C", "thurible to D", { t0: 1.1 }), mk("D", "receives the thurible", { t0: 1.4 })],
       });
-      // 12: D, facing C, censes C; C turns, takes a step or two east, to just in front of the sedilia step, and turns again to face west (ruling 122);
-      // T comes to where C stood and takes the thurible; D turns west
+      // 12: D, facing C, censes C; C turns, takes a step or two east, all the way onto the sedilia step, and turns again to face
+      // west (rulings 122 and 528); T comes to where C stood and takes the thurible; D turns west. As soon as T leaves the place
+      // in front of the Gospel/Altar Book Table, S goes there and takes up the altar book/binder (step 13a)
       beats.push({
         step: "12", view: V.sanctuary,
-        moves: [...turnWalkTurn("C", P.eastC, [438, 224], "W", { t0: 3.9 }),
-                mv("T", [P.bookTable, [470, 230], P.eastC], { t0: 4.7, faceTo: "D" }),
+        moves: [...turnWalkTurn("C", P.eastC, P.clearC, "W", { t0: 3.9 }),
+                mv("T", [P.bookTable, [478, 234], P.eastC], { t0: 4.7, faceTo: "D" }),
+                mv("S", [P.clearS, P.bookTable], { t0: 5.6, dur: 0.6, face: "W" }),
                 turn("D", "W", { t0: 6.6 })],
         marks: [mk("D", "profound bow", { t0: 0.2, dur: 1 }), mk("D", "censes C: three casts", { t0: 1.2, dur: 1.4 }),
                 mk("C", "inclines the head; no bow", { t0: 1.2, dur: 1.4 }),
-                mk("C", "turns, takes a step or two east, to just in front of the sedilia step, and turns again to face west", { t0: 3.9, dur: 1.4 }),
+                mk("C", "turns, takes a step or two east, all the way onto the sedilia step, and turns again to face west", { t0: 3.9, dur: 1.4 }),
+                mk("S", "as soon as T leaves the place in front of the table: goes there and takes up the altar book/binder", { t0: 5.6, dur: 1.4 }),
                 mk("D", "thurible to T", { t0: 5.6, dur: 1 })],
       });
       // 13 and 13a happen together, so they share one beat. 13: T leaves for the upper sacristy, bowing toward the altar
-      // from the Sacristy Door and not at the center. 13a: once T has gone by, S brings the altar book/binder, and C and S step
-      // forward to their places for the Opening Acclamation while T leaves and bows
+      // from the Sacristy Door and not at the center. 13a: C steps forward to the east center while T leaves and bows; as soon as
+      // T has passed S at the table on the way out, S brings the altar book/binder to the altar
       beats.push({
         step: ["13", "13a"], view: V.sanctuary,
         moves: [mv("T", [P.eastC, [500, 232], [560, 222], P.sacDoor], { dur: 1.8, faceTo: "D" }),
                 mv("T", [P.sacDoor, P.sacristyIn, P.sacristyOut], { t0: 3.4, hide: true }),
                 mv("T", [P.sacristyOut, P.sacristyIn, [582, 214], [582, 272], P.ferT], { t0: 5.8, show: true, face: "N" }),
-                mv("S", [[458, 224], P.bookTable], { t0: 0.7, dur: 0.8 }),
-                mv("S", [P.bookTable, [476, 228], P.eastS], { after: true, wait: 0.6, face: "W" }),
-                mv("C", [[438, 224], P.eastC], { t0: 1.8, dur: 0.7, face: "W" })],
+                mv("S", [P.bookTable, [476, 228], P.eastS], { t0: 1.5, face: "W" }),
+                mv("C", [P.clearC, P.eastC], { t0: 1.0, dur: 0.7, face: "W" })],
         marks: [mk("T", "no bow at the center"), mk("T", "profound bow toward the altar, from the Sacristy Door", { t0: 2.0, dur: 1.2 }),
                 mk("T", "thurible on its stand in the upper sacristy", { t0: 3.6, dur: 2 }),
-                mk("S", "takes up the altar book/binder", { t0: 1.5 }), mk("S", "altar book/binder on the altar before C; opens it", { t0: 2.7, dur: 1.4 }),
+                mk("C", "while T goes out: forward to the east center", { t0: 1.0, dur: 1.2 }),
+                mk("S", "as soon as T has passed: the altar book/binder to the altar before C; opens it", { t0: 1.5, dur: 1.8 }),
                 mk(["D", "C", "S"], "D–C–S, facing west", { t0: 4.2 })],
       });
     }
@@ -395,7 +404,7 @@
     if (withT) beats.push({
       step: k.tOut, view: V.chancel,
       moves: [mv("T", [P.ferT, [582, 272], [582, 214], P.sacristyIn, P.sacristyOut], { hide: true })],
-      marks: [mk("T", "by the Second Lesson: to the upper sacristy to tend the charcoal", { dur: 2.4 })],
+      marks: [mk("T", "no later than the start of the Epistle: to the upper sacristy to tend the charcoal", { dur: 2.4 })],
     });
     return { cast, view: V.narthex, beats };
   }
@@ -416,19 +425,19 @@
     if (withT) cast.T = { role: "T", at: P.sacristyOut, face: "W", hidden: true };
     const beats = [];
     beats.push({ step: "Start", view: V.chancel });
-    beats.push({ step: k.nod, view: V.chancel, marks: [mk("D", "small nod to the torches")] });
+    beats.push({ step: k.nod, view: V.chancel, marks: [mk("D", withT ? "gives no cue: the torchbearers move of themselves; a small nod only if they forget" : "gives no cue: the torchbearers move of themselves")] });
     beats.push({
       step: k.torches, view: V.chancel,
       moves: [mv("Tb1", [P.torchSeat1, [292, 240], P.torchStand1], { face: "E" }),
               mv("Tb2", [P.torchSeat2, [292, 252], [296, 232], P.torchStand2], { face: "E" })],
-      marks: [mk(["Tb1", "Tb2"], "take up the torches", { t0: 1.4 })],
+      marks: [mk(["Tb1", "Tb2"], "at “Thanks be to God,” of themselves: to the stands, and take up the torches in the silence", { t0: 0.4, dur: 2.0 })],
     });
     if (withT) beats.push({
       step: k.tCred, view: V.chancel,
       moves: [mv("T", [P.sacristyOut, P.sacristyIn, [582, 214], P.credence], { show: true, face: "S" })],
       marks: [mk("T", "thurible to the credence", { t0: 0.4 })],
     });
-    if (!withT) beats.push({ step: k.backup, view: V.chancel, marks: [mk("Cr", "if the torches miss the cue: a small step or gesture")] });
+    if (!withT) beats.push({ step: k.backup, view: V.chancel, marks: [mk("D", "only if the torchbearers forget to start moving: a small nod from the sedilia")] });
     // the tract or sequence begins. The torches go straight out through the rail, with no pause on the pavement before it,
     // and make the virtual bow outside it, flanking the entrance and facing the altar, as at the retiring procession
     // (ruling 404). On Principal Feasts the crucifer takes up the cross with the torches and leads them out; the drawings
@@ -439,11 +448,12 @@
       mv("Tb2", join([P.torchStand2, [350, 224]], [[368, 234], [368, 300], [410, 346], [446, 358]])),
       mv("Tb2", [[446, 358], [440, 366], [440, 378], [452, 384]], { after: true, face: "E" }),
     ];
-    // S to the pavement center; as S sets out, C comes forward to the east center and bows (rulings 86 and 103).
+    // S to the pavement center; as S sets out, C comes forward to the east center and stands there to bless D, with no bow,
+    // being "bowed in" there (rulings 86 and 103; v45).
     // t is when S sets out, counted from the start of the beat that holds these moves
     const sPavMoves = (t) => [mv("S", [P.sedS, [492, 216], [489, 268], [484, 296], [460, 316], P.pavC], { t0: t, face: "E" }),
                               mv("C", [P.sedC, P.eastC], { t0: t + 0.6, dur: 0.8, face: "W" })];
-    const sPavMarks = (t) => [mk("C", "to the east center of the altar; profound bow", { t0: t + 1.5, dur: 1.2 })];
+    const sPavMarks = (t) => [mk("C", "to the east center of the altar; no bow; stands there to bless D", { t0: t + 0.6, dur: 1.6 })];
     // 5 and 6 happen together, so they share one beat: the sacred ministers rise, and the torches set out at the same time.
     // With no thurifer, 7 happens with them (ruling 167): S leaves the sedilia when D does, D by the north and S by the south
     beats.push({
@@ -519,7 +529,7 @@
               mv("Cr", [P.gospelPew(1)], { faceTo: "D" }), withT && mv("T", [P.gospelPew(0)], { faceTo: "D" })].filter(Boolean),
       marks: [mk("S", "stops furthest west; faces D"), mk(["Tb1", "Tb2"], "face each other across the aisle"), mk("D", "stops furthest east, facing west")],
     });
-    beats.push({ step: k.bookToS, view: V.station, marks: [mk("D", "book to S"), mk("S", "holds the book open", { t0: 0.6 })] });
+    beats.push({ step: k.bookToS, view: V.station, marks: [mk("D", "book to S; then opens it and finds the place", { dur: 1.8 }), mk("S", "holds the book steady while D finds the place; then holds it open", { t0: 0.6, dur: 1.8 })] });
     beats.push({ step: k.announce, view: V.station, marks: [mk("D", "signs the text, then forehead and breast", { dur: 2 })] });
     beats.push({
       step: k.glory, view: V.station,
@@ -598,7 +608,7 @@
         mv("S", [P.bookTable, [470, 232], P.eastS], { after: true, wait: 0.6, face: "W" }),
       ],
       marks: [mk(["C", "D", "S"], "profound bow together", { t0: 2.9, dur: 1 }),
-              mk("S", "altar book/binder and stand to the altar; opens to the Creed", { t0: 9.0, dur: 2 })],
+              mk("S", "altar book/binder and stand to the altar; opens to the creed", { t0: 9.0, dur: 2 })],
     });
     beats.push({
       step: "creed-opening", view: V.chancel,
@@ -611,31 +621,37 @@
     });
     beats.push({
       step: "prayers", view: V.chancelPews,
-      marks: [mk("D", "opening bidding from behind the altar", { dur: 1.6 }), mk(["Cr", "Tb1", "Tb2", "T"], "stand for the Prayers", { dur: 1.6 }),
+      marks: [mk("D", "opening bidding from behind the altar", { dur: 1.6 }), mk(["Cr", "Tb1", "Tb2", "T"], "stand for the prayers", { dur: 1.6 }),
               mk("C", "concluding collect", { t0: 1.6, dur: 1.4 })],
     });
     beats.push({
       step: "confession", view: V.chancelPews,
-      marks: [mk("D", "bids the Confession", { dur: 1.2 }),
-              mk(["C", "D", "S"], "profound bow through the Confession", { t0: 1.0, dur: 1.8 }),
-              mk(["Cr", "Tb1", "Tb2", "T"], "kneel for the Confession", { t0: 1.0, dur: 1.8 }),
+      marks: [mk("D", "bids the confession", { dur: 1.2 }),
+              mk(["C", "D", "S"], "profound bow through the confession", { t0: 1.0, dur: 1.8 }),
+              mk(["Cr", "Tb1", "Tb2", "T"], "kneel for the confession", { t0: 1.0, dur: 1.8 }),
               mk("C", "stands alone for the absolution; sign of the cross", { t0: 2.9, dur: 1.6 }),
               mk(["D", "S"], "stay bowed; sign themselves; rise after the absolution", { t0: 2.9, dur: 1.6 })],
     });
-    // the Peace: C comes down to the announcement stand, with a profound bow at the pavement center on the way, and D
-    // goes to the sedilia; S stays behind the altar until C begins the announcements (step 4). The master names no side
-    // for C's way down from behind the altar: drawn round the north side (northToPav, Section 5's way down at step 36),
-    // clear of S and the Gospel/Altar Book Table. C is at the stand as the acolytes gather and go up past C (ruling
-    // 422.1; master 2.C, The Peace, and 3.A step 1)
+    // The peace, with step 4, which happens in it (v45): C greets D, then S; as soon as C has passed the peace to S, S takes
+    // the altar book/binder to its table, so that C can move too, and then sits at the sedilia. C goes round the south side
+    // and comes down to the announcement stand, with a profound bow at the pavement center on the way, and D goes to the
+    // sedilia. C is at the stand as the acolytes gather and go up past C (ruling 422.1; master 2.C, The Peace and step 4,
+    // and 3.A step 1)
     beats.push({
-      step: "peace", view: V.chancelPews,
-      moves: [mv("D", [P.eastN, [414, 224], P.sedD], { t0: 2.2, face: "W" }),
-              mv("C", join([P.eastC, [404, 236]], northToPav.slice(1), [P.pavC]), { t0: 2.6, face: "E" }),
+      step: ["peace", "4"], view: V.chancelPews,
+      moves: [turn("C", "N", { t0: 2.0, dur: 0.4 }), turn("C", "S", { after: true, wait: 0.5, dur: 0.5 }),
+              turn("D", "S", { t0: 2.0, dur: 0.4 }), turn("S", "N", { t0: 2.8, dur: 0.4 }),
+              mv("S", [P.eastS, [476, 228], P.bookTable], { t0: 4.0, dur: 0.8 }),
+              mv("S", [P.bookTable, P.sedS], { after: true, wait: 0.8, face: "W" }),
+              mv("C", join([P.eastC, [470, 238]], R3.southDown, [P.pavC]), { t0: 4.4, face: "E" }),
+              mv("D", [P.eastN, [414, 224], P.sedD], { t0: 4.6, face: "W" }),
               turn("C", "W", { after: true, wait: 1.1 }),
               mv("C", [P.pavC, [438, 352], [438, 384], P.annStand], { after: true, face: "W" })],
       marks: [mk("C", "“The peace of the Lord…”: hands as in orans, wider and more open", { dur: 2 }),
-              mk("D", "after the Peace: to the sedilia", { t0: 2.2, dur: 1.2 }),
-              mk("C", "down to the announcement stand: profound bow at the pavement center on the way", { t0: 2.6, dur: 2.4 })],
+              mk("C", "greets D, then S, and then keeps moving", { t0: 2.0, dur: 1.8 }),
+              mk("S", "as soon as C has passed the peace to S: the altar book/binder and stand to their table, so that C can move; then sits at the sedilia", { t0: 3.8, dur: 2.6 }),
+              mk("C", "round the south side and down to the announcement stand: profound bow at the pavement center on the way", { t0: 4.4, dur: 3.2 }),
+              mk("D", "to the sedilia", { t0: 4.6, dur: 1.2 })],
     });
     // After the Peace (rulings 171 and 172). A move marked incense is made only on incense days; a figure made to stand
     // by such a move (a path of one point) waits for T on incense days and, with no thurifer, does not wait at all.
@@ -691,16 +707,7 @@
       ],
       marks: [mk(["Tb1", "Tb2"], "torches in the chancel stands; sit", { t0: 2.8 })],
     });
-    // 4: S acts when C begins the announcements (ruling 172). C has been at the announcement stand since the Peace
-    // (above) and begins once the acolytes have passed (ruling 422.1)
-    const cDown = 0.2;                                   // C, at the stand, begins the announcements
-    beats.push({
-      step: "4", view: V.chancelPews,
-      moves: [mv("S", [P.eastS, [446, 246]], { t0: cDown + 0.4, dur: 0.6 }), mv("S", [[446, 246], [470, 232], P.bookTable], { after: true, wait: 0.5 }),
-              mv("S", [P.bookTable, P.sedS], { after: true, wait: 0.6, face: "W" })],
-      marks: [mk("C", "begins the announcements", { t0: cDown, dur: 1.4 }),
-              mk("S", "altar book/binder and stand back to their table; sits at the sedilia", { t0: cDown + 1, dur: 2.6 })],
-    });
+    // 4 is drawn with the peace, above; C begins the announcements once the acolytes have passed (3.A, step 1)
     beats.push({ step: "End", view: V.chancelPews });
     return { cast, view: V.chancelPews, beats };
   }
@@ -709,7 +716,7 @@
   function offertory(withT) {
     const cast = {
       // as the Peace left them (2.C): C at the announcement stand, D at the sedilia, and S at the sedilia, having taken the
-      // altar book/binder to its table when C began the announcements (2.C, step 4, which draws it; build B1)
+      // altar book/binder to its table at the peace (2.C, step 4, drawn there with the peace)
       C: { role: "C", at: P.annStand, face: "W" }, D: { role: "D", at: P.sedD, face: "W" }, S: { role: "S", at: P.sedS, face: "W" },
       Cr: { role: "Cr", at: P.ferCr, face: "N" },
       Tb1: { role: "Tb", at: P.torchSeat1, face: "S" }, Tb2: { role: "Tb", at: P.torchSeat2, face: "S" },
@@ -732,7 +739,7 @@
     if (withT) beats.push({ step: "Start", view: V.chancelPews });
 
     // 1: C, at the announcement stand since the Peace, makes the announcements; D sits at the sedilia (S took the altar
-    // book to its table and sat down when C began the announcements: 2.C, step 4, draws it). 3, incense days: as soon
+    // book to its table and sat down at the peace: 2.C, step 4). 3, incense days: as soon
     // as the announcements begin, T goes to the upper sacristy to renew the charcoal, if the fire needs it, and comes back out with the thurible
     // and the boat, to stand by the upper sacristy door
     beats.push({
@@ -741,7 +748,7 @@
         withT && mv("T", [P.ferT, [582, 272], [582, 214], P.sacristyIn, P.sacristyOut], { t0: 0.2, hide: true }),
         withT && mv("T", [P.sacristyOut, P.sacristyIn, P.sacDoor], { t0: 4.0, show: true, face: "N" }),
       ].filter(Boolean),
-      marks: [mk("C", "once the acolytes have passed and the people have finished the Peace, a medium silence; then the announcements", { dur: 2.0 }),
+      marks: [mk("C", "once the acolytes have passed: a medium silence, to give them time to reach their places; then the announcements", { dur: 2.0 }),
               mk("D", "sits at the sedilia for the announcements", { dur: 1.6 })]
         .concat(withT ? [mk("T", "as soon as the announcements begin: to the upper sacristy to renew the charcoal, if the fire needs it", { t0: 0.2, dur: 1.6 }),
                          mk("T", "back out with the thurible and the boat; stands by the upper sacristy door", { t0: 4.2, dur: 1.6 })] : []),
@@ -757,7 +764,7 @@
               mk("C", "back to the stand for the last announcements", { t0: 4.4, dur: 1.4 })],
     });
     // 1 and 2, with the crucifer's part of 3: C says the offertory sentence at the stand, last; at it D and S rise, step
-    // down from the sedilia to the east side of the altar, and bow, and the crucifer goes to the credence to make up the
+    // down from the sedilia to the east side of the altar, making no bow, and the crucifer goes to the credence to make up the
     // lavabo set. C then goes through the gate, bows to the altar, and goes round the north side to the sedilia
     // (keeping clear of the preparation of the Table), and sits down
     beats.push({
@@ -772,8 +779,7 @@
         mv("C", join([[438, 352]], R3.northUp.slice(0, 4), [[389, 222], [411, 216], P.sedC]), { after: true, face: "W" }),
       ],
       marks: [mk("C", "says the offertory sentence at the stand, last", { dur: 1.4 }),
-              mk(["D", "S"], "rise at the offertory sentence; to the east side of the altar, facing west", { t0: 0.6, dur: 1.2 }),
-              mk(["D", "S"], "profound bow", { t0: 1.3, dur: 1.0 }),
+              mk(["D", "S"], "rise at the offertory sentence; to the east side of the altar, facing west; no bow", { t0: 0.6, dur: 1.7 }),
               mk("Cr", "to the credence at the offertory sentence: makes up the lavabo set", { t0: 0.8, dur: 1.8 }),
               mk("C", "through the gate: profound bow to the altar", { t0: 3.4, dur: 1.1 }),
               mk("C", "round the north side to the sedilia; sits down", { t0: 4.9, dur: 2.6 })],
@@ -840,9 +846,9 @@
       ],
       marks: [mk("S", "receives the alms basins first", { t0: 2.3, dur: 1.0 }), mk("S", "across the altar to D", { t0: 4.3, dur: 1.2 })],
     });
-    // 8: S goes back down for the bread and the wine, one at a time, and passes them across the altar to D; S takes the
-    // gluten-free wafer vessel up with the bread (ruling 481). The master
-    // does not say where the bearers go when they have given the gifts, so they are taken off the plan where they stand
+    // 8: S goes back down for the bread and the wine, in two trips, and passes them across the altar to D: first the ciborium
+    // and the gluten-free wafer vessel (ruling 481), then the cruets. When S has taken the last of the gifts, the bearers make
+    // a profound bow together to the altar and go back to their seats; the plan takes them off where they stand
     const downUp = (o) => [
       turn("S", "W", o), mv("S", [P.footW, P.pavC, P.railInC], { after: true, face: "W" }),
       turn("S", "E", { after: true, wait: 0.8 }), mv("S", [P.railInC, P.pavC, P.footW], { after: true, face: "E" }),
@@ -850,12 +856,14 @@
     beats.push({
       step: "8", view: V.chancel,
       moves: downUp().concat(downUp({ t0: 4.0 }), [
-        mv("U1", [P.railU1], { t0: 5.9, dur: 0.4, hide: true }),
-        mv("U2", [P.railU2], { t0: 5.9, dur: 0.4, hide: true }),
-        mv("LEM", [P.railLEM], { t0: 5.9, dur: 0.4, hide: true }),
+        mv("U1", [P.railU1], { t0: 7.4, dur: 0.4, hide: true }),
+        mv("U2", [P.railU2], { t0: 7.4, dur: 0.4, hide: true }),
+        mv("LEM", [P.railLEM], { t0: 7.4, dur: 0.4, hide: true }),
       ]),
-      marks: [mk("S", "back down for the bread, and the gluten-free wafer vessel with it", { t0: 1.2, dur: 1.0 }), mk("S", "across the altar to D", { t0: 3.2, dur: 0.8 }),
-              mk("S", "back down for the wine", { t0: 5.2, dur: 1.0 }), mk("S", "across the altar to D", { t0: 7.2, dur: 1.0 })],
+      marks: [mk("S", "back down, the first trip: the ciborium and the gluten-free wafer vessel", { t0: 1.2, dur: 1.0 }), mk("S", "across the altar to D", { t0: 3.2, dur: 0.8 }),
+              mk("S", "back down, the second trip: the chalice cruet, and the station cruet when the Single Cup Station is in use", { t0: 5.2, dur: 1.0 }),
+              mk(["U1", "U2", "LEM"], "when S has taken the last of the gifts: profound bow together to the altar; back to their seats", { t0: 6.1, dur: 1.6 }),
+              mk("S", "across the altar to D", { t0: 7.2, dur: 1.0 })],
     });
     // 9: D sets the gifts in their places; while S was receiving the wine, D emptied the ciborium onto the paten
     beats.push({
@@ -900,13 +908,13 @@
               : mv("S", [P.credW, [540, 228], [506, 220], P.bookTable], { after: true, wait: 0.6, face: "W" }),
       ],
       marks: [mk("S", "receives the water cruet back from D", { dur: 0.8 }),
-              mk("S", withT ? "to the credence; then to the sedilia, to wait through the censing and the lavabo"
+              mk("S", withT ? "to the credence; then to the sedilia, to stand there through the censing and the lavabo"
                             : "to the credence; then straight to the Gospel/Altar Book Table, to await C and the end of the lavabo", { t0: 1.0, dur: 2.6 })],
     });
 
     // 13 (ruling 422.2): as soon as D has finished the chalice and stoppered the cruets, D steps to the right of the
     // center, leaving it free; C, seeing D step aside, rises from the sedilia, steps directly to the east side of the
-    // altar facing west, and bows: C rises once D's move is done (1.4 s). Without incense the crucifer takes up the
+    // altar facing west, with no bow: C rises once D's move is done (1.4 s). Without incense the crucifer takes up the
     // lavabo set at the credence as soon as C rises (3.B, step 14a)
     beats.push({
       step: withT ? "13" : ["13", "14a"], view: V.sanctuary,
@@ -917,7 +925,7 @@
       ].filter(Boolean),
       marks: [mk("D", "the chalice done: steps to the right of the center, leaving it free", { dur: 1.4 }),
               mk("C", "seeing D step aside: rises; steps directly to the east side of the altar", { t0: 1.5, dur: 1.0 }),
-              mk("C", "profound bow; no kiss on arriving", { t0: 2.3, dur: 1.1 })]
+              mk("C", "no bow and no kiss on arriving", { t0: 2.3, dur: 1.1 })]
         .concat(withT ? [] : [mk("Cr", "as soon as C rises: takes up the lavabo set at the credence", { t0: 1.5, dur: 1.8 })]),
     });
     // 14: the quiet prayer; the kiss; one sign of the cross over the gifts; C signs themselves.
@@ -925,7 +933,7 @@
     beats.push({
       step: withT ? "14" : ["14", "14a"], view: V.sanctuary,
       marks: [mk("C", "the quiet prayer (“In a humble spirit…”), silently, in English, bowing slightly over the oblations", { dur: 2.0 }),
-              mk("C", "kisses the altar to the right of the gifts", { t0: 2.0, dur: 1.0 }),
+              mk("C", "upright: kisses the altar on the Epistle side of the gifts (south, at C's left)", { t0: 2.0, dur: 1.0 }),
               mk("C", "one sign of the cross over the gifts, the left hand on the foot of the chalice or flat on the corporal; signs themselves", { t0: 3.0, dur: 1.4 })]
         .concat(withT ? [] : [mk("C", "covers the primary chalice with the pall", { t0: 4.4, dur: 1.2 })]),
     });
@@ -939,7 +947,7 @@
                 mk("Cr", "takes up the lavabo set; waits at the credence", { t0: 0.2, dur: 2.0 })],
       });
       // 15: C, as soon as the chalice is covered, turns, and D with C (ruling 486): they do not wait for T. They take a step
-      // or two east, to just in front of the sedilia step, and turn again to face west; T comes over from the upper
+      // or two east, C all the way onto the sedilia step (ruling 528), and turn again to face west; T comes over from the upper
       // sacristy door at the same moment, as the crucifer takes up the lavabo set at the credence (14a; ruling 422.3), and stands before C; D steps forward for the imposition; the incense is blessed and put on, and
       // the thurible goes T to D to C. Then T goes to the Gospel/Altar Book Table, and C and D step forward to the altar
       beats.push({
@@ -947,14 +955,15 @@
         moves: [
           ...turnWalkTurn("C", P.eastC, P.clearC, "W"),
           ...turnWalkTurn("D", P.eastN, P.clearN, "W"),
-          mv("T", [P.sacDoor, [540, 228], [500, 240], [440, 240]], { faceTo: "C" }),
-          mv("D", [P.clearN, [424, 236]], { t0: 2.2, dur: 0.5, faceTo: "T" }),
-          mv("T", [[440, 240], [478, 230], P.bookTable], { t0: 6.0, face: "W" }),
-          mv("D", [[424, 236], P.eastN], { t0: 6.2, dur: 0.5, face: "W" }),
+          mv("T", [P.sacDoor, [540, 228], [500, 238], P.imposeT], { faceTo: "C" }),
+          mv("D", [P.clearN, P.imposeD], { t0: 2.2, dur: 0.5, faceTo: "T" }),
+          mv("T", [P.imposeT, [478, 234], P.bookTable], { t0: 6.0, face: "W" }),
+          mv("D", [P.imposeD, P.eastN], { t0: 6.2, dur: 0.5, face: "W" }),
           mv("C", [P.clearC, P.eastC], { t0: 6.8, dur: 0.6, face: "W" }),
         ],
         marks: [mk("T", "as the lavabo set is taken up at the credence: over from the upper sacristy door, before C", { dur: 1.6 }),
-                mk(["C", "D"], "as soon as the chalice is covered: C turns, and D with C; a step or two east, to just in front of the sedilia step; turn again to face west", { dur: 1.6 }),
+                mk("C", "as soon as the chalice is covered: turns; a step or two east, all the way onto the sedilia step; turns again to face west", { dur: 1.6 }),
+                mk("D", "turns with C, a step or two east; need not go onto the step", { dur: 1.6 }),
                 mk("S", "at the sedilia: does not adjust", { dur: 1.6 }),
                 mk("T", "boat to D; opens the censer", { t0: 2.8 }), mk("D", "presents the incense; puts it on the coals", { t0: 3.4 }),
                 mk("C", "blesses the incense", { t0: 3.6 }), mk("T", "closes the censer; boat back from D; thurible to D", { t0: 4.4 }),
@@ -981,7 +990,7 @@
       // 18 to 21 happen together, so they share one beat. 18: D censes the altar on a full counterclockwise circuit,
       // from C's right by the north, west, and south sides, ending at the east center, which C has left free; there T
       // comes from the Gospel/Altar Book Table and takes the thurible. 19 and 20: C goes to the southeast corner, the
-      // crucifer meets C there from the south, and the two clear the corner, C to the place before the step of the
+      // crucifer meets C there from the south, and the two clear the corner, C back onto the step of the
       // Sedilia Platform, before D's circuit rounds the south face (about 4 s into the beat). 21: the crucifer returns
       // the vessels to the credence and stands at the -Fer Seats (P.ferCr) until T is back at the crucifer's left, then
       // kneels at the prayer desk with the bells (ruling 409; the kneeling is drawn in the beat of 23 and 24)
@@ -995,14 +1004,17 @@
           ...turnWalkTurn("C", P.lavC, P.clearC, "W", { t0: 2.7 }),
           mv("Cr", [P.lavCr, [500, 242], [540, 234], P.credW], { t0: 2.7, face: "S" }),
           mv("Cr", [P.credW, [582, 244], [582, 258], P.ferCr], { after: true, wait: 0.6, face: "N" }),
-          mv("T", [P.bookTable, [470, 228], [454, 232]], { t0: 6.0, faceTo: "D" }),
+          mv("T", [P.bookTable, [476, 232], [456, 233]], { t0: 6.0, faceTo: "D" }),
+          mv("S", [P.sedS, P.bookTable], { t0: 7.0, dur: 0.6, face: "W" }),
         ],
-        marks: [mk("D", "censes the altar on a full counterclockwise circuit", { t0: 0.6, dur: 5.6 }),
+        marks: [mk("D", "censes the altar on a full counterclockwise circuit, stopping and turning to the altar for each swing", { t0: 0.6, dur: 5.6 }),
+                mk("D", "if the washing is not done: waits on the west side until the southeast corner is clear", { t0: 2.4, dur: 1.4 }),
                 mk("C", "to the southeast corner of the altar", { t0: 0.3, dur: 1.2 }),
                 mk(["C", "Cr"], "the lavabo: C faces south, the crucifer north", { t0: 1.6, dur: 1.1 }),
-                mk("C", "back to the place before the step of the Sedilia Platform; waits facing west", { t0: 2.9, dur: 1.6 }),
+                mk("C", "back onto the step of the Sedilia Platform, in front of C's seat; waits facing west", { t0: 2.9, dur: 1.6 }),
                 mk("Cr", "vessels to the credence; stands at the -Fer Seats until T is back at the crucifer's left", { t0: 3.8, dur: 1.8 }),
-                mk("T", "takes the thurible from D at the east center", { t0: 6.5, dur: 1.2 })],
+                mk("T", "takes the thurible from D at the east center", { t0: 6.5, dur: 1.2 }),
+                mk("S", "as T leaves the place in front of the table (step 24): goes there and takes up the altar book/binder", { t0: 7.0, dur: 1.4 })],
       });
       // 22: D goes to D's own place at the right of the center and faces west
       beats.push({
@@ -1010,25 +1022,24 @@
         moves: turnWalkTurn("D", P.eastC, P.eastN, "W"),
         marks: [mk("D", "to D's own place, at the right of the center; faces west", { dur: 1.4 })],
       });
-      // 23 and 24 happen together, so they share one beat. 23: T bows to the altar at the east center, goes out by the
-      // Sacristy Door, leaves the thurible and the boat on their stands, and comes back to the -Fer Seats at the
-      // crucifer's left. 24: when T passes S on the way out, S brings the altar book/binder from its table and stands at C's left
+      // 23 and 24 happen together, so they share one beat. 23: T goes to the Sacristy Door, turns there toward the
+      // altar and makes the profound bow, as at the entrance, and not at the center; goes through, leaves the thurible and the
+      // boat on their stands, and comes back to the -Fer Seats at the crucifer's left. 24: as soon as T has passed S, at the
+      // table, on the way out, S brings the altar book/binder to the altar and stands at C's left
       beats.push({
         step: ["23", "24"], view: V.sanctuary,
         moves: [
-          turn("T", "W"),
-          turn("T", toward([454, 232], [500, 232]), { after: true, wait: 1.1 }),
-          mv("T", [[454, 232], [500, 232], [560, 222], P.sacDoor, P.sacristyIn, P.sacristyOut], { after: true, hide: true }),
+          mv("T", [[456, 233], [500, 234], [560, 222], P.sacDoor], { dur: 1.8, faceTo: "D" }),
+          mv("T", [P.sacDoor, P.sacristyIn, P.sacristyOut], { t0: 3.4, hide: true }),
           // past the credence table, then down between the prayer desks and the seats, west of the crucifer, who stands at
           // the -Fer Seats (P.ferCr) until T is at the crucifer's left (ruling 409; until v32 T went round behind the kneeling
           // crucifer at x 590); once T is there, the crucifer steps forward and kneels at the prayer desk
           mv("T", [P.sacristyOut, P.sacristyIn, [586, 214], [584, 240], [584, 272], P.ferT], { t0: 5.4, show: true, face: "N" }),
           mv("Cr", [P.ferCr, P.ferDeskCr], { t0: 6.8, dur: 0.6, face: "N" }),
-          mv("S", [P.sedS, P.bookTable], { t0: 2.3, dur: 0.5 }),
-          mv("S", [P.bookTable, [476, 228], P.eastS], { after: true, wait: 0.6, face: "W" }),
+          mv("S", [P.bookTable, [476, 228], P.eastS], { t0: 1.5, face: "W" }),
         ],
-        marks: [mk("T", "profound bow to the altar", { t0: 0.4, dur: 1.0 }),
-                mk("S", "as T passes: the altar book/binder from its table to the altar; at C's left", { t0: 2.3, dur: 2.0 }),
+        marks: [mk("T", "no bow at the center"), mk("T", "profound bow toward the altar, from the Sacristy Door", { t0: 2.0, dur: 1.2 }),
+                mk("S", "as soon as T has passed: the altar book/binder to the altar; at C's left", { t0: 1.5, dur: 2.0 }),
                 mk("T", "thurible and boat on their stands in the upper sacristy", { t0: 3.6, dur: 1.6 }),
                 mk("T", "to the -Fer Seats, at the crucifer's left", { t0: 5.6, dur: 1.4 }),
                 mk("Cr", "T at the crucifer's left: kneels at the prayer desk with the bells", { t0: 6.8, dur: 1.6 })],
@@ -1149,20 +1160,22 @@
     });
     beats.push({
       step: "byzantine", view: V.chancel,
-      marks: [mk("C", "arms crossed; raises paten and chalice together, until the hands touch the shoulders", { dur: 2 }),
-              mk(["D", "S"], "stand at C's sides, hands joined", { dur: 2 })],
+      marks: [mk("C", "the pall off right before “offer” (Prayer B) or “offering” (Prayer D)", { dur: 1.2 }),
+              mk("C", "at that word starts to take up the paten and chalice, crossing the arms: both raised, until the hands touch the shoulders, by “this bread and this wine” (B) or “this bread and this cup” (D), and not much before", { t0: 1.2, dur: 2.4 }),
+              mk(["D", "S"], "stand at C's sides, hands joined", { dur: 3.6 })],
     });
     // VI.F: the people-epiclesis. All sign themselves with C, the kneeling acolytes included
     beats.push({
       step: "people-epiclesis", view: V.chancel,
       marks: [mk(["C", "D", "S", "T", "Cr", "Tb1", "Tb2"], "sign themselves with C", { dur: 1.8 })],
     });
-    // VI.H: the elevation at the doxology; the bells from the elevation through the end of the Great Amen; then the bow
+    // VI.H: the elevation at the people's AMEN, in every prayer; the bells until C lowers the chalice and Host; then the bow,
+    // which the next beat draws (IX, step 17)
     beats.push({
       step: "elevation", view: V.chancel,
-      marks: [mk("C", "elevates the chalice and Host together", { dur: 2 }),
-              mk("Cr", "rings continuously through the end of the Great Amen", { dur: 2 }),
-              mk(["C", "D", "S"], "profound bow after the Great Amen", { t0: 2, dur: 1.4 })],
+      marks: [mk("C", "the five crosses finished: elevates the chalice and Host together as the people answer AMEN, and holds them up", { dur: 2 }),
+              mk("Cr", "rings continuously from the elevation until C lowers the chalice and Host", { dur: 2.6 }),
+              mk("C", "after the Great Amen: lowers and sets them down", { t0: 2, dur: 1.4 })],
     });
     // IX, steps 17 and 18: after the people's AMEN, C, D, and S bow, and C replaces the pall; the acolytes remain kneeling
     beats.push({
@@ -1238,6 +1251,7 @@
           ],
           marks: [
             mk("C", "surveys the consecrated supply; nothing is consumed yet", { dur: 2 }),
+            mk("C", "hands the wine cruets across to S", { t0: 3.9, dur: 1.2 }),
             mk("D", "alms basins to the alms table", { t0: 0.8, dur: 0.8 }),
             mk("D", "retrieves the aumbry ciboria", { t0: 3.6, dur: 1 }),
             mk("D", "reserved Hosts to the distribution supply; empty ciboria behind the Gospel-side altar candle", { t0: 6.6, dur: 1.8 }),
@@ -1282,13 +1296,15 @@
             mv("CD", [P.choirDir, [510, 170], [528, 182], [544, 204], [566, 230], P.ferDeskCD], { dur: 2.2, face: "N" }),
             mv("D", [P.eastN, [398, 238], [372, 252], [350, 264], P.tbCommD], { dur: 1.4, face: "N" }),
             mv("C", [P.eastC, [448, 226], [476, 228]].concat(southToStep, [cLem]), { t0: 0.6, dur: 2.0, faceTo: "LEM" }),
-            mv("S", [P.eastS, [476, 232]].concat(southToStep.slice(0, 3), [sBehind]), { t0: 1.0, dur: 1.6, faceTo: "C" }),
+            turn("S", "W", { t0: 0.2, dur: 0.4 }),       // S turns to the altar; C passes behind; then S follows
+            mv("S", [P.eastS, [476, 232]].concat(southToStep.slice(0, 3), [sBehind]), { after: true, wait: 0.9, dur: 1.6, faceTo: "C" }),
             mv("C", [cLem, [534, 296], rowIn], { t0: 3.6, dur: 0.6, face: "S" }),
             mv("S", [sBehind, cLem], { t0: 3.6, dur: 0.4, faceTo: "LEM" }),
           ],
           marks: [mk("CD", "comes out as the sacred ministers are communing; stands in line next to the crucifer", { dur: 2.2 }),
                   mk("D", "one step down on the north side; waits in front of the Torch Seats", { dur: 1.6 }),
-                  mk(["C", "S"], "counterclockwise along the south side", { t0: 0.6, dur: 2 }),
+                  mk("S", "turns to the altar; C passes behind; then S follows", { t0: 0.2, dur: 1.4 }),
+                  mk(["C", "S"], "counterclockwise along the south side", { t0: 1.6, dur: 1.4 }),
                   mk("C", "the Bread to the EM", { t0: 2.7, dur: 0.9 }), mk("S", "the Cup to the EM", { t0: 4.0, dur: 0.9 })] },
         // 15, continued: the LEM, having received first, at once takes the station cruet from the south side of the altar and
         // departs in front of the lectern (step 16); C and S go on to the -Fer Seats: T first, on incense days
@@ -1309,8 +1325,8 @@
           moves: [mv("C", [P.ferRowCr, P.ferRowCD], { dur: 0.3, face: "S" }), mv("S", [P.ferRowT, P.ferRowCr], { dur: 0.3, face: "S" })],
           marks: [mk("C", "the Bread to the choir director", { t0: 0.4, dur: 1 }), mk("S", "the Cup to the crucifer", { t0: 0.5, dur: 1 })] },
         // those in choir: a handful line up at the Epistle-side Choir Gate, facing west, and receive there (drawn so);
-        // a full choir is communed in its places, C and S going through it. Those who received on the west side of the
-        // choir rail (the LEM excepted, step 16) stay only until everyone on that side has received, the choir director
+        // a full choir is communed in its places, C and S going through it. Those who received at the -Fer
+        // Seats (the LEM excepted, step 16) stay only until all there have received, the choir director
         // last (S's Cup, 0.4 to 1.4 s); they do not wait for the choir (ruling 488). Then the choir director goes back to
         // the console by the Epistle-side Choir Gate, between S and the Processional Cross Stand (drawn at [569, 192]) and
         // through the gate's south end, clear of C and S at the gate and of those in choir lined up there (the master names
@@ -1322,9 +1338,9 @@
                   mv("CD", [P.ferDeskCD, [566, 226], [556, 200], [552, 182], [548, 166], [526, 150], P.choirDir], { t0: 1.5, dur: 2.0, face: "W" }),
                   mv("Cr", [P.ferDeskCr, [586, 248], [586, 236], P.crCred], { t0: 2.0, dur: 0.8, face: "N" })],
           marks: [mk("S", "the Cup to the choir director", { t0: 0.4, dur: 1 }),
-                  mk(["T", "Cr", "CD"], "stay where they received only until everyone on the west side of the choir rail has received; they do not wait for the choir", { t0: 0.4, dur: 1.1 }),
+                  mk(["T", "Cr", "CD"], "stay where they received only until all at the -Fer Seats have received; they do not wait for the choir", { t0: 0.4, dur: 1.1 }),
                   mk("C", "those in choir: a handful at the Epistle-side Choir Gate; a full choir, through the choir", { t0: 0.9, dur: 2 }),
-                  mk("CD", "everyone on the west side has received: back to the console by the Epistle-side Choir Gate, without waiting for the choir", { t0: 1.5, dur: 2.0 }),
+                  mk("CD", "all at the -Fer Seats have received: back to the console by the Epistle-side Choir Gate, without waiting for the choir", { t0: 1.5, dur: 2.0 }),
                   mk("Cr", "to the credence table area, ready if more must be consecrated", { t0: 2.0, dur: 1.4 }),
                   mk("S", "the Cup to those in choir", { t0: 2.1, dur: 1 })] },
         // the sweep complete, those in choir communed as well: S back by the way they came, along the south side, to the
@@ -1421,7 +1437,8 @@
           moves: [mv("T", [P.ferDeskT, [584, 250], [584, 232], [582, 214], P.sacristyIn, P.sacristyOut], { dur: 1.4, hide: true, incense: true })],
           marks: [mk("T", "to the upper sacristy: incense put on, without a blessing; no new coals", { dur: 2, incense: true })] },
         { step: "21", view: V.chancel,
-          marks: [mk("C", "paten and gluten-free vessel on the altar; loads the aumbry ciboria; consumes what will not be reserved", { dur: 2.4 })] },
+          marks: [mk("D", "sets the two aumbry ciboria, from behind the Gospel-side altar candle, in front of C", { dur: 1.4 }),
+                  mk("C", "paten and gluten-free vessel on the altar; loads the aumbry ciboria; consumes what will not be reserved", { t0: 1.4, dur: 2.4 })] },
         // 22: the crucifer comes up from the credence, behind D and S, takes the loaded ciboria, and goes by D's route at the
         // fraction to the aumbry, and comes back by the way behind the organ console and out by the Epistle-side Choir Gate
         // (aumbryToCred; ruling 420); S waits until the crucifer has come to the altar, so that their ways do not cross, then
@@ -1460,9 +1477,10 @@
                   mk("D", "turns back; sets the chalice down", { t0: 2.8, dur: 1.0 }),
                   mk("S", "if still too much, at a like sign: the same, turning to face the center (north)", { t0: 3.8, dur: 1.8 })] },
         { step: "27", view: V.chancel,
-          moves: [mv("S", [P.eastS, [500, 234], [540, 230], P.credence], { t0: 1.8, dur: 1.2, face: "N" })],
+          moves: [mv("S", [P.eastS, [500, 234], [540, 230], P.credence], { t0: 1.8, dur: 1.2, face: "S" }),
+                  mv("S", [P.credence, [540, 230], [500, 234], P.eastS], { after: true, wait: 0.4, dur: 1.2, face: "W" })],
           marks: [mk("S", "water into the primary chalice", { dur: 1 }), mk("C", "swirls, consumes, wipes the inside", { t0: 0.9, dur: 1.4 }),
-                  mk("S", "the water cruet to the credence", { t0: 1.8, dur: 1.2 })] },
+                  mk("S", "the water cruet to the credence, and back to the east side of the altar", { t0: 1.8, dur: 2.6 })] },
         { step: "28a", view: V.chancel, marks: [mk("C", "the chalice set down: no further gesture", { dur: 1.4 })] },
         { step: "28b", view: V.chancel,
           moves: [mv("C", [P.footW, [400, 290], [389, 272], [389, 248], [389, 222], [411, 216], P.sedC], { dur: 2.0, face: "W" })],
@@ -1472,7 +1490,7 @@
 
     /* ---------------------------------------------------------- 5.IV-A: re-covering and removal */
     const castIVA = {
-      C: { role: "C", at: P.sedC, face: "W" }, D: { role: "D", at: P.eastN, face: "W" }, S: { role: "S", at: P.credence, face: "N" },
+      C: { role: "C", at: P.sedC, face: "W" }, D: { role: "D", at: P.eastN, face: "W" }, S: { role: "S", at: P.eastS, face: "W" },
       Cr: { role: "Cr", at: P.crCred, face: "N" }, T: { role: "T", at: P.sacristyOut, face: "W", hidden: true, incense: true },
       Tb1: { role: "Tb", at: P.torchDesk1, face: "S" }, Tb2: { role: "Tb", at: P.torchDesk2, face: "S" },
     };
@@ -1486,19 +1504,18 @@
           marks: [mk("C", "sits at the sedilia", { dur: 1.4 }),
                   mk("D", "purificator, pall, and the folded corporal on the primary chalice", { t0: 1.4, dur: 2 })] },
         // 30: S takes the stack to the credence, brings the altar book/binder from its table, sets it where the corporal was, and stands
-        // at C's left. S comes back from the credence (where step 27 left S) to take the stack. As S takes it, D steps to the
+        // at C's left. S is at the east side of the altar, where step 27 left S. As S takes the stack, D steps to the
         // right of the center, to be at C's right (Section 5, step 31; ruling 422.2)
         { step: "30", view: V.chancel,
           moves: [
-            mv("S", [P.credence, [540, 230], [500, 234], P.eastS], { dur: 1.2, face: "W" }),
-            mv("S", [P.eastS, [500, 234], [540, 230], P.credence], { after: true, wait: 0.6, dur: 1.2, face: "S" }),
+            mv("S", [P.eastS, [500, 234], [540, 230], P.credence], { t0: 0.6, dur: 1.2, face: "S" }),
             mv("S", [P.credence, [540, 230], [502, 226], P.bookTable], { after: true, wait: 0.4, dur: 0.9 }),
             mv("S", [P.bookTable, [476, 228], P.eastS], { after: true, wait: 0.4, dur: 0.6, face: "W" }),
-            ...turnWalkTurn("D", P.eastC, P.eastN, "W", { t0: 1.8 }),
+            ...turnWalkTurn("D", P.eastC, P.eastN, "W", { t0: 0.6 }),
           ],
-          marks: [mk("S", "the stack to the credence", { t0: 1.2, dur: 1.8 }),
-                  mk("D", "as S takes the stack: steps to the right of the center, to be at C's right", { t0: 1.8, dur: 1.4 }),
-                  mk("S", "the altar book/binder from its table to the altar, where the corporal was; stands at C's left", { t0: 3.5, dur: 2 })] },
+          marks: [mk("S", "the stack to the credence", { dur: 1.8 }),
+                  mk("D", "as S takes the stack: steps to the right of the center, to be at C's right", { t0: 0.6, dur: 1.4 }),
+                  mk("S", "the altar book/binder from its table to the altar, where the corporal was; stands at C's left", { t0: 2.3, dur: 2 })] },
       ],
     };
 
@@ -1516,7 +1533,7 @@
         { step: "31", view: V.chancel,
           moves: [mv("C", [P.sedC, P.eastC], { t0: 0.4, dur: 0.7, face: "W" })],
           marks: [mk(["D", "S"], "D at the right of the center; S at the left, with the altar book/binder", { dur: 1.4 }),
-                  mk("C", "seeing D and S in place: rises from the sedilia; to the east center, facing west", { t0: 0.4, dur: 1.4 })] },
+                  mk("C", "seeing D and S in place: rises from the sedilia; to the east center, facing west; no bow", { t0: 0.4, dur: 1.4 })] },
         // 32: the torchbearers to their places by their lights, at the Torch Stands in the northeast corner
         { step: "32", view: V.chancel,
           moves: [mv("Tb1", [P.torchDesk1, [292, 236], [298, 220], P.torchStand1], { dur: 0.9, face: "E" }),
@@ -1527,7 +1544,7 @@
           moves: [mv("T", [P.sacristyOut, P.sacristyIn, [582, 214], P.credence], { dur: 1.2, show: true, face: "N", incense: true })],
           marks: [mk("T", "thurible and boat to the credence table; stands there", { t0: 0.6, dur: 1.6, incense: true })] },
         { step: "33", view: V.chancel,
-          marks: [mk("C", "“Let us pray”; a short silence; “Eternal God,” alone; orans", { dur: 2.2 })] },
+          marks: [mk("C", "when the music has ended: opens the hands, “Let us pray”; a short silence; “Eternal God,” alone; orans", { dur: 2.2 })] },
       ],
     };
 
@@ -1542,11 +1559,11 @@
       beats: [
         // 34 (ruling 483): all sign themselves but T, who holds the thurible and the boat
         { step: "34", view: V.chancel,
-          marks: [mk("C", "the Blessing: one sign of the cross over the people", { dur: 1.8 }),
+          marks: [mk("C", "the blessing: one sign of the cross over the people", { dur: 1.8 }),
                   mk(["D", "S", "Cr", "Tb1", "Tb2"], "sign themselves", { t0: 1.0, dur: 1.4 }),
                   mk("T", "holding the thurible and the boat: does not make the sign of the cross", { t0: 1.0, dur: 1.4, incense: true })] },
         { step: "34a", view: V.chancel,
-          marks: [mk("D", "in Lent: “Bow down before the Lord”", { dur: 1.4 }), mk(["D", "S"], "in Lent: profound bow", { t0: 1.2, dur: 1.4 })] },
+          marks: [mk("D", "in Lent: “Bow down before the Lord”", { dur: 1.4 }), mk(["D", "S"], "in Lent: profound bow, held through the Amen", { t0: 1.2, dur: 1.4 })] },
       ],
     };
 
@@ -1569,8 +1586,8 @@
             mv("Tb1", [P.torchStand1, [340, 222], [356, 232], [356, 300], [396, 346], [430, 358], [436, 366], [436, 378], P.outTb1], { t0: 0.6, dur: 3.4, face: "E" }),
             mv("Tb2", [P.torchStand2, [350, 224], [368, 234], [368, 300], [410, 346], [446, 358], [440, 366], [440, 378], P.outTb2], { t0: 0.6, dur: 3.4, face: "E" }),
           ],
-          marks: [mk("C", "the Placeat, said silently, bowed at the middle of the altar", { dur: 2.6 }),
-                  mk("C", "Form 1: kisses the altar cloth; or Form 2: profound bow. Then the sign of the cross", { t0: 2.6, dur: 2 }),
+          marks: [mk("C", "once the altar book/binder is clear: the Placeat, said silently, in the profound bow at the middle of the altar", { t0: 0.7, dur: 1.9 }),
+                  mk("C", "Form 1: kisses the altar cloth; Form 2: no kiss. Then upright, and the sign of the cross", { t0: 2.6, dur: 2 }),
                   mk("S", "the instant the organ begins: altar book/binder to its table; back to C's left", { dur: 2 }),
                   mk("T", "first, round the south side of the altar to the nave, ahead of the crucifer", { dur: 2.2, incense: true }),
                   mk(["Tb1", "Tb2"], "take up the torches; outside the rail, facing the altar", { t0: 0.6, dur: 2 }),
@@ -1612,7 +1629,7 @@
                   ...byRight("S", { t0: 0.1 }), ...byLeft("D", { t0: 0.1 }), ...byRight("T", { incense: true })],
           marks: [mk("C", "turns around to the right", { dur: 1.2 }), mk(["Tb1", "Tb2"], "turn toward the center", { dur: 1.2 }),
                   mk("Cr", "turns to the right", { dur: 1.2 }),
-                  mk(["D", "S"], "turn with C, toward the centerline", { dur: 1.2 }), mk("T", "turns as C turns; waits a moment", { dur: 1.2, incense: true })] },
+                  mk(["D", "S"], "turn with C, toward the center line", { dur: 1.2 }), mk("T", "turns as C turns; waits a moment", { dur: 1.2, incense: true })] },
         // 41 and 42: out by the entry route, down the center aisle and through West Door 2, in the order T (incense days),
         // crucifer, torches, S, D, C; T goes straight down to the lower sacristy from the narthex stairs (not on the plan)
         { step: ["41", "42"], viewFrom: V.chancelPews, view: V.rear5, pan: true,
@@ -1631,8 +1648,10 @@
                   mk(["Tb1", "Tb2", "S", "D", "C"], "out by the entry route", { dur: 2 }),
                   mk("T", "at the narthex stairs: straight down to the lower sacristy", { t0: 6.6, dur: 1.6, incense: true })] },
         { step: "43", view: V.rear5,
+          moves: [turn("D", "E", { t0: 1.8, dur: 0.6 }), turn("C", "E", { t0: 1.8, dur: 0.6 })],
           marks: [mk(["D", "C"], "stop at the last pew until the end of the hymn", { dur: 1.8 }),
-                  mk("D", "after the hymn: the Dismissal, from the rear of the nave", { t0: 1.8, dur: 1.8 })] },
+                  mk(["D", "C"], "for the dismissal: turn and face the people", { t0: 1.8, dur: 1.0 }),
+                  mk("D", "after the hymn: the dismissal, from the rear of the nave", { t0: 2.8, dur: 1.8 })] },
         // 44: S goes out with the servers and sees them through: the torchbearers to the Columbarium; the crucifer takes
         // the cross back up to its stand (by a way the plan does not show)
         { step: "44", view: V.rear5,
@@ -1641,7 +1660,7 @@
                   mv("Cr", [P.nxCr], { t0: 1.6, dur: 0.4, hide: true })],
           marks: [mk("S", "sees the servers through what follows", { dur: 2.2 }),
                   mk(["Tb1", "Tb2"], "to the Columbarium: torches out and put away", { t0: 0.4, dur: 1.8 }),
-                  mk("Cr", "the processional cross back up to its stand", { dur: 1.6 })] },
+                  mk("Cr", "the processional cross back up to its stand, and the bells and their cushion back behind the kneeler", { dur: 1.6 })] },
       ],
     };
 

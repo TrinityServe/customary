@@ -34,7 +34,12 @@
     }
     return prev[n];
   }
-  const allowance = (q, ans) => (q.maxEdits != null ? q.maxEdits : (ans.replace(/ /g, "").length <= 6 ? 1 : 2));   // Q6.5
+  // slips allowed go by the length of the accepted form compared, not of the question's long answer, as the build counts them:
+  // none for one or two letters, one up to six, two beyond; and never more than the question's own maxEdits (Q8-01, v45)
+  const allowance = (q, ans) => {
+    const n = ans.replace(/[^a-z]/g, "").length, byLength = n <= 2 ? 0 : n <= 6 ? 1 : 2;
+    return q.maxEdits != null ? Math.min(q.maxEdits, byLength) : byLength;
+  };
 
   /* ---------------------------------------------------------------- tracks and the draw */
   // the topic modules (the Rector, December 17, 2026): drawn from the questions the bank tags with the topic
@@ -225,8 +230,9 @@
     for (const q of X.Q.questions) if (q.place && q.place.label) BOXES[q.place.label] = q.place;
     return BOXES;
   }
-  /* The whole object outlined (its "ring": the box that holds all its parts), a little outside its lines. */
-  const ringRect = (r) => `<rect class="quiz-ring" x="${r[0] - 3}" y="${r[1] - 3}" width="${r[2] + 6}" height="${r[3] + 6}" rx="3"></rect>`;
+  /* The whole object outlined (its "ring": the box that holds all its parts, or a list of boxes, one to each length of the
+     choir rail), a little outside its lines. */
+  const ringRect = (r) => Array.isArray(r[0]) ? r.map((x) => ringRect(x)).join("") : `<rect class="quiz-ring" x="${r[0] - 3}" y="${r[1] - 3}" width="${r[2] + 6}" height="${r[3] + 6}" rx="3"></rect>`;
   function planSvg(place, ring) {
     const vb = place.viewBox || [240, 140, 480, 300];
     return `<svg class="plan-svg quiz-plan" viewBox="${vb.join(" ")}" role="img" aria-label="Floor plan of Trinity Church, the place names hidden">
